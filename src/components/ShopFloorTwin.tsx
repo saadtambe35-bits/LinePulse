@@ -113,11 +113,11 @@ const toneOf = (state: string): Tone => {
 };
 
 const TONE = {
-  emerald: { text: 'text-emerald-300', border: 'border-emerald-500/40', bg: 'bg-emerald-500/10', bar: 'bg-emerald-400', hex: '#34d399' },
-  amber: { text: 'text-amber-300', border: 'border-amber-500/40', bg: 'bg-amber-500/10', bar: 'bg-amber-400', hex: '#fbbf24' },
-  rose: { text: 'text-rose-300', border: 'border-rose-500/40', bg: 'bg-rose-500/10', bar: 'bg-rose-400', hex: '#fb7185' },
-  cyan: { text: 'text-cyan-300', border: 'border-cyan-500/40', bg: 'bg-cyan-500/10', bar: 'bg-cyan-400', hex: '#22d3ee' },
-  slate: { text: 'text-slate-300', border: 'border-slate-600/50', bg: 'bg-slate-500/10', bar: 'bg-slate-400', hex: '#94a3b8' },
+  emerald: { text: 'text-[#0D9488]', border: 'border-teal-500/30', bg: 'bg-teal-500/10', bar: 'bg-[#10B981]', hex: '#0D9488' },
+  amber: { text: 'text-amber-800', border: 'border-amber-500/35', bg: 'bg-amber-500/12', bar: 'bg-amber-500', hex: '#D97706' },
+  rose: { text: 'text-rose-700', border: 'border-rose-500/30', bg: 'bg-rose-500/10', bar: 'bg-rose-500', hex: '#E11D48' },
+  cyan: { text: 'text-[#0284C7]', border: 'border-sky-500/30', bg: 'bg-sky-500/10', bar: 'bg-[#0EA5E9]', hex: '#0284C7' },
+  slate: { text: 'text-[#46666D]', border: 'border-slate-400/35', bg: 'bg-slate-500/10', bar: 'bg-slate-400', hex: '#64748B' },
 } as const;
 
 /* -------------------------------------------------------------------------- */
@@ -165,25 +165,25 @@ const MachineGlyph: React.FC<{ id: string; color: string }> = ({ id, color }) =>
 };
 
 const BatteryIcon: React.FC<{ pct: number }> = ({ pct: p }) => {
-  const color = p < 20 ? '#fb7185' : p < 50 ? '#fbbf24' : '#34d399';
+  const color = p < 20 ? '#E11D48' : p < 50 ? '#D97706' : '#0D9488';
   return (
     <svg viewBox="0 0 24 12" className="h-3 w-6" aria-hidden>
-      <rect x="0.75" y="0.75" width="19" height="10.5" rx="2" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
-      <rect x="21" y="3.5" width="2" height="5" rx="0.8" fill="#94a3b8" />
+      <rect x="0.75" y="0.75" width="19" height="10.5" rx="2" fill="none" stroke="#64748B" strokeWidth="1.2" />
+      <rect x="21" y="3.5" width="2" height="5" rx="0.8" fill="#64748B" />
       <rect x="2.2" y="2.2" width={Math.max(0, (p / 100) * 16.6)} height="7.6" rx="1" fill={color} />
     </svg>
   );
 };
 
 const WifiIcon: React.FC<{ online: boolean }> = ({ online }) => {
-  const c = online ? '#22d3ee' : '#fb7185';
+  const c = online ? '#0284C7' : '#D97706';
   return (
     <svg viewBox="0 0 24 18" className="h-3.5 w-4" aria-hidden fill="none" stroke={c} strokeWidth="2" strokeLinecap="round">
       <path d="M2 6.5a15 15 0 0 1 20 0" opacity={online ? 1 : 0.4} />
       <path d="M5.5 10.5a10 10 0 0 1 13 0" opacity={online ? 1 : 0.4} />
       <path d="M9 14.2a5 5 0 0 1 6 0" />
       <circle cx="12" cy="17" r="0.9" fill={c} />
-      {!online && <line x1="3" y1="1.5" x2="21" y2="17" stroke="#fb7185" />}
+      {!online && <line x1="3" y1="1.5" x2="21" y2="17" stroke="#E11D48" />}
     </svg>
   );
 };
@@ -201,7 +201,7 @@ const WarnIcon: React.FC = () => (
 /* -------------------------------------------------------------------------- */
 
 const FlowConnector: React.FC<{ cascade: boolean; flowing: boolean }> = ({ cascade, flowing }) => {
-  const color = cascade ? '#fb7185' : flowing ? '#22d3ee' : '#475569';
+  const color = cascade ? '#D97706' : flowing ? '#0D9488' : '#94A3B8';
   const speed = cascade ? '0.6s' : '1.4s';
   return (
     <div className="relative flex shrink-0 items-center justify-center md:w-28 md:self-stretch">
@@ -224,8 +224,8 @@ const FlowConnector: React.FC<{ cascade: boolean; flowing: boolean }> = ({ casca
         <polygon points="5,40 12,54 19,40" fill={color} />
       </svg>
       {cascade && (
-        <span className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded border border-rose-400/60 bg-rose-950/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-amber-300 shadow-[0_0_12px_rgba(251,113,133,0.5)] animate-pulse md:-top-5">
-          STARVATION CASCADE
+        <span className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-amber-500/40 bg-amber-50/95 px-2 py-0.5 text-[10px] font-semibold text-amber-800 shadow-xs md:-top-5">
+          Starvation Cascade
         </span>
       )}
     </div>
@@ -237,9 +237,9 @@ const FlowConnector: React.FC<{ cascade: boolean; flowing: boolean }> = ({ casca
 /* -------------------------------------------------------------------------- */
 
 const Readout: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div className="rounded border border-slate-800 bg-slate-950/80 px-2 py-1.5">
-    <div className="text-[9px] uppercase tracking-widest text-slate-500">{label}</div>
-    <div className="font-mono text-sm tabular-nums text-slate-100">{value}</div>
+  <div className="rounded-lg border border-white/80 bg-white/65 px-2.5 py-1.5">
+    <div className="text-[10px] text-[#46666D]">{label}</div>
+    <div className="font-mono text-sm font-semibold tabular-nums text-[#0F2A2E]">{value}</div>
   </div>
 );
 
@@ -248,49 +248,48 @@ const PulsePuck: React.FC<{ v: MachineView; tone: Tone }> = ({ v, tone }) => {
   return (
     <div className="relative mt-3">
       {/* clip arm snapping puck onto casing */}
-      <div className="absolute -top-2 left-6 h-3 w-10 rounded-t border border-b-0 border-slate-600 bg-slate-800" aria-hidden />
-      <div className={`relative rounded-xl border bg-slate-950 p-2.5 shadow-inner ${t.border}`}>
+      <div className="absolute -top-2 left-6 h-3 w-10 rounded-t border border-b-0 border-teal-900/15 bg-white/80" aria-hidden />
+      <div className={`relative rounded-xl border bg-white/75 p-2.5 shadow-xs ${t.border}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="relative flex h-3.5 w-3.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" style={{ backgroundColor: t.hex }} />
-              <span className="relative inline-flex h-3.5 w-3.5 rounded-full" style={{ backgroundColor: t.hex, boxShadow: `0 0 10px ${t.hex}` }} />
+            <span className="relative flex h-3 w-3">
+              <span className="relative inline-flex h-3 w-3 rounded-full" style={{ backgroundColor: t.hex }} />
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-300">LinePulse</span>
+            <span className="text-[11px] font-semibold text-[#0F2A2E]">LinePulse</span>
           </div>
-          <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-300">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[#0F2A2E]">
             <BatteryIcon pct={v.battery} />
             <span className="tabular-nums">{Math.round(v.battery)}%</span>
-            <span className="text-slate-600">·</span>
-            <span className="text-[9px] text-slate-500">18650</span>
+            <span className="text-slate-400">·</span>
+            <span className="text-[10px] text-[#46666D]">18650</span>
           </div>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <WifiIcon online={v.online} />
           {v.online ? (
-            <span className="rounded border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+            <span className="rounded-md border border-sky-500/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-[#0284C7]">
               Edge-Only Tx · Event Wake
             </span>
           ) : (
-            <span className="rounded border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-amber-300">
+            <span className="rounded-md border border-amber-500/35 bg-amber-500/12 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-amber-800">
               Local Flash Buffer: {v.buffered} queued
             </span>
           )}
         </div>
-        <div className="mt-1.5 font-mono text-[9.5px] text-slate-500">
+        <div className="mt-1.5 font-mono text-[10px] text-[#46666D]">
           Stray EM Flux (30s Baseline · Opt. SCT-013 CT) · 5V / 3-mo Li-Ion
         </div>
 
         {v.calibration < 100 && (
           <div className="mt-2">
-            <div className="mb-1 flex justify-between text-[10px] uppercase tracking-wider text-cyan-300">
+            <div className="mb-1 flex justify-between text-[10px] font-medium text-[#0284C7]">
               <span>30s Clip &amp; Learn</span>
               <span className="font-mono tabular-nums">{Math.round(v.calibration)}%</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
+            <div className="h-1.5 overflow-hidden rounded-full bg-teal-900/10">
               <div
-                className="h-full rounded-full bg-cyan-400 transition-[width] duration-500"
+                className="h-full rounded-full bg-[#0284C7] transition-[width] duration-500"
                 style={{ width: `${v.calibration}%` }}
                 role="progressbar"
                 aria-valuenow={Math.round(v.calibration)}
@@ -325,10 +324,10 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
   const healthTone: Tone = v.health < 40 ? 'rose' : v.health < 70 ? 'amber' : 'emerald';
 
   const ring = selected
-    ? 'border-cyan-400 shadow-[0_0_0_1px_rgba(34,211,238,0.9),0_0_24px_rgba(34,211,238,0.35)]'
+    ? 'border-sky-600/45 ring-2 ring-sky-500/20'
     : cascadeVictim
-      ? 'border-amber-500/60'
-      : 'border-slate-800 hover:border-slate-600';
+      ? 'border-amber-500/45'
+      : 'border-white/80 hover:border-teal-500/35';
 
   return (
     <div
@@ -344,13 +343,13 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
           onSelect();
         }
       }}
-      className={`relative flex min-w-0 flex-1 cursor-pointer flex-col rounded-xl border bg-gradient-to-b from-slate-900 to-slate-950 p-4 outline-none transition focus-visible:ring-2 focus-visible:ring-amber-400 ${ring}`}
+      className={`tactile-subcard relative flex min-w-0 flex-1 cursor-pointer flex-col rounded-xl p-4 outline-none transition focus-visible:ring-2 focus-visible:ring-sky-500/50 ${ring}`}
     >
       {/* header */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="font-mono text-xs font-bold tracking-widest text-slate-100">{v.id}</div>
-          <div className="mt-0.5 text-[10px] uppercase tracking-widest text-slate-500">
+          <div className="font-mono text-xs font-bold tracking-wider text-[#0F2A2E]">{v.id}</div>
+          <div className="mt-0.5 text-[11px] text-[#46666D]">
             {selected ? 'Selected' : 'Station'}
           </div>
         </div>
@@ -361,12 +360,12 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
       {v.precursor.active && (
         <div
           role="alert"
-          className="mt-3 flex animate-pulse items-start gap-2 rounded-lg border border-amber-400/70 bg-amber-500/15 px-2.5 py-2 text-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.3)]"
+          className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-50/90 px-2.5 py-2 text-amber-900"
         >
           <WarnIcon />
-          <span className="text-[11px] font-bold leading-snug tracking-wide">
+          <span className="text-[11px] font-medium leading-snug tabular-nums">
             {v.precursor.message ||
-              `PRECURSOR: Imminent Jam in ~${v.precursor.etaMin < 1 ? `${Math.max(5, Math.round(v.precursor.etaMin * 60))}s` : `${v.precursor.etaMin.toFixed(1)} min`} (+${v.precursor.driftPct.toFixed(0)}% drift)`}
+              `Precursor: Imminent Jam in ~${v.precursor.etaMin < 1 ? `${Math.max(5, Math.round(v.precursor.etaMin * 60))}s` : `${v.precursor.etaMin.toFixed(1)} min`} (+${v.precursor.driftPct.toFixed(0)}% drift)`}
           </span>
         </div>
       )}
@@ -374,26 +373,26 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
       {/* state + confidence */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-1">
-          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${t.border} ${t.bg} ${t.text}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${t.border} ${t.bg} ${t.text}`}>
             <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: t.hex }} />
             {v.stateLabel}
           </span>
           {v.state === 'STARVATION' && (
-            <span className="font-mono text-[9.5px] font-semibold text-amber-300/90">
+            <span className="font-mono text-[10px] text-amber-800">
               Secondary · Excluded from MTBF
             </span>
           )}
         </div>
-        <span className="font-mono text-xs tabular-nums text-slate-400">{Math.round(v.confidence)}% conf</span>
+        <span className="font-mono text-xs tabular-nums text-[#46666D]">{Math.round(v.confidence)}% conf</span>
       </div>
 
       {/* health */}
       <div className="mt-3">
-        <div className="mb-1 flex justify-between text-[10px] uppercase tracking-widest text-slate-500">
+        <div className="mb-1 flex justify-between text-[11px] text-[#46666D]">
           <span>Health Score</span>
-          <span className={`font-mono tabular-nums ${TONE[healthTone].text}`}>{Math.round(v.health)}</span>
+          <span className={`font-mono font-semibold tabular-nums ${TONE[healthTone].text}`}>{Math.round(v.health)}</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-slate-800">
+        <div className="h-1.5 overflow-hidden rounded-full bg-teal-900/10">
           <div
             className={`h-full rounded-full transition-[width] duration-500 ${TONE[healthTone].bar}`}
             style={{ width: `${v.health}%` }}
@@ -419,7 +418,7 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
 
       {/* controls */}
       <div className="mt-3">
-        <div className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Double-Tap Puck</div>
+        <div className="mb-1.5 text-[11px] font-medium text-[#46666D]">Double-Tap Puck</div>
         <div className="grid grid-cols-2 gap-1.5">
           {REASONS.map((r) => (
             <button
@@ -429,7 +428,7 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
                 e.stopPropagation();
                 onReason(r.code as unknown as OperatorReasonCode);
               }}
-              className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-amber-400 hover:text-amber-300 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="rounded-lg border border-white/80 bg-white/70 px-2 py-1.5 text-[11px] font-medium text-[#0F2A2E] shadow-xs transition hover:border-amber-500/40 hover:bg-amber-50/75 hover:text-amber-900 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
             >
               {r.label}
             </button>
@@ -441,7 +440,7 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
             e.stopPropagation();
             onRecalibrate();
           }}
-          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-cyan-500/50 bg-cyan-500/10 px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300 transition hover:bg-cyan-500/20 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-600/25 bg-sky-500/10 px-2 py-1.5 text-xs font-semibold text-[#0284C7] transition hover:bg-sky-500/15 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
         >
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 12a9 9 0 1 1-3-6.7" />
@@ -475,13 +474,13 @@ export const ShopFloorTwin: React.FC<ShopFloorTwinProps> = ({
   }, [machines]);
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-950 p-4 text-slate-100 md:p-5" aria-label="Shop floor digital twin">
+    <section className="tactile-glass rounded-2xl p-4 text-[#0F2A2E] md:p-5" aria-label="Shop floor digital twin">
       <header className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-          <h2 className="text-xs font-bold uppercase tracking-[0.25em] text-slate-300">Shop Floor Twin</h2>
+          <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" />
+          <h2 className="text-xs font-semibold tracking-wide text-[#0F2A2E]">Shop Floor Twin</h2>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
+        <span className="font-mono text-[11px] text-[#46666D]">
           {LINE.join(' → ')}
         </span>
       </header>

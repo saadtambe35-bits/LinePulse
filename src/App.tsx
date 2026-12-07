@@ -223,7 +223,7 @@ export function App(): React.ReactElement {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen text-[#0F2A2E] flex flex-col">
       <JudgeControlBar
         activeScenario={engine.activeScenario}
         simSpeed={simSpeed}
@@ -269,12 +269,12 @@ export function App(): React.ReactElement {
         </div>
       </main>
 
-      <footer className="border-t border-slate-800/80 bg-slate-950/90 px-6 py-3 text-xs text-slate-400">
+      <footer className="border-t border-teal-700/10 bg-white/55 backdrop-blur-md px-6 py-3 text-xs text-[#46666D]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
-          <span>
-            OVERCLOCK 2027 · Domain 3 PS-04 · LinePulse Zero-Wire Machine Stethoscope Digital Twin
+          <span className="font-medium text-[#0F2A2E]">
+            LinePulse · Zero-Wire Machine Stethoscope Digital Twin (D3-PS04)
           </span>
-          <span className="font-mono text-slate-500">
+          <span className="font-mono tabular-nums text-[#46666D]">
             Edge-Only Tx · Stray EM Flux + Opt. SCT-013 CT · LittleFS Offline Buffering
           </span>
         </div>
@@ -298,20 +298,20 @@ export function App(): React.ReactElement {
       {webhookToast && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-emerald-500/60 bg-slate-900/95 p-3.5 shadow-2xl backdrop-blur"
+          className="tactile-glass fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-teal-500/35 p-3.5 shadow-lg"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
+              <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#0D9488]">
+                <span className="h-2 w-2 rounded-full bg-[#10B981]" />
                 {webhookToast.title}
               </div>
-              <p className="mt-1 text-xs text-slate-200">{webhookToast.body}</p>
+              <p className="mt-1 text-xs tabular-nums text-[#0F2A2E]">{webhookToast.body}</p>
             </div>
             <button
               type="button"
               onClick={() => setWebhookToast(null)}
-              className="text-xs font-bold text-slate-400 hover:text-slate-200"
+              className="rounded px-1 text-xs font-semibold text-[#46666D] hover:text-[#0F2A2E]"
               aria-label="Dismiss webhook notification"
             >
               ✕

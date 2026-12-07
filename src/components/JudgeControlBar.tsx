@@ -89,20 +89,20 @@ const SCENARIOS: { id: string; label: string; tone: Tone; icon: React.ReactNode 
 
 const TONE: Record<Tone, { idle: string; active: string }> = {
   emerald: {
-    idle: 'border-slate-700 text-slate-300 hover:border-emerald-400 hover:text-emerald-300',
-    active: 'border-emerald-400 bg-emerald-500/15 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.35)]',
+    idle: 'border-white/80 bg-white/55 text-[#0F2A2E] shadow-xs hover:border-teal-500/40 hover:bg-teal-50/70 hover:text-[#0D9488]',
+    active: 'border-teal-600/45 bg-gradient-to-r from-teal-500/20 to-emerald-500/15 text-[#0F2A2E] shadow-xs',
   },
   rose: {
-    idle: 'border-slate-700 text-slate-300 hover:border-rose-400 hover:text-rose-300',
-    active: 'border-rose-400 bg-rose-500/15 text-rose-300 shadow-[0_0_12px_rgba(251,113,133,0.35)]',
+    idle: 'border-white/80 bg-white/55 text-[#0F2A2E] shadow-xs hover:border-rose-400/50 hover:bg-rose-50/70 hover:text-rose-700',
+    active: 'border-rose-500/45 bg-rose-500/15 text-rose-800 shadow-xs',
   },
   amber: {
-    idle: 'border-slate-700 text-slate-300 hover:border-amber-400 hover:text-amber-300',
-    active: 'border-amber-400 bg-amber-500/15 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.35)]',
+    idle: 'border-white/80 bg-white/55 text-[#0F2A2E] shadow-xs hover:border-amber-400/50 hover:bg-amber-50/70 hover:text-amber-800',
+    active: 'border-amber-500/45 bg-amber-500/15 text-amber-900 shadow-xs',
   },
   cyan: {
-    idle: 'border-slate-700 text-slate-300 hover:border-cyan-400 hover:text-cyan-300',
-    active: 'border-cyan-400 bg-cyan-500/15 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.35)]',
+    idle: 'border-white/80 bg-white/55 text-[#0F2A2E] shadow-xs hover:border-sky-400/50 hover:bg-sky-50/70 hover:text-[#0284C7]',
+    active: 'border-sky-600/45 bg-sky-500/15 text-[#0369A1] shadow-xs',
   },
 };
 
@@ -112,7 +112,7 @@ const Icon: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </svg>
 );
 
-const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400';
+const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50';
 
 export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
   activeScenario,
@@ -129,21 +129,22 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
   onReset,
 }) => {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur" aria-label="Judge control bar">
+    <header
+      className="sticky top-0 z-40 border-b border-white/80 bg-white/60 backdrop-blur-md shadow-[0_4px_24px_-10px_rgba(15,42,46,0.08)]"
+      aria-label="Judge control bar"
+    >
       {/* Row 1: branding + Section F / Batch Sim actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-2.5">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 pt-3 sm:px-6">
         <div className="flex items-center gap-2.5">
           <svg viewBox="0 0 28 28" className="h-7 w-7" aria-hidden>
-            <rect x="2" y="8" width="24" height="14" rx="4" fill="#0f172a" stroke="#22d3ee" strokeWidth="1.6" />
-            <circle cx="9" cy="15" r="2.6" fill="#34d399">
-              <animate attributeName="opacity" values="1;0.35;1" dur="1.6s" repeatCount="indefinite" />
-            </circle>
-            <path d="M14 15h3l1.5-3 2 6 1.5-3H24" fill="none" stroke="#22d3ee" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="9" y="4" width="10" height="4" rx="1" fill="#1e293b" stroke="#475569" />
+            <rect x="2" y="8" width="24" height="14" rx="4" fill="#ffffff" stroke="#0D9488" strokeWidth="1.6" />
+            <circle cx="9" cy="15" r="2.6" fill="#10B981" />
+            <path d="M14 15h3l1.5-3 2 6 1.5-3H24" fill="none" stroke="#0284C7" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="9" y="4" width="10" height="4" rx="1" fill="#E8F7F2" stroke="#0D9488" strokeWidth="1" />
           </svg>
           <div className="leading-tight">
-            <div className="font-mono text-sm font-bold tracking-[0.18em] text-slate-100">LinePulse // OVERCLOCK 2027</div>
-            <div className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
+            <div className="text-sm font-bold tracking-wide text-[#0F2A2E]">LinePulse</div>
+            <div className="font-mono text-[11px] text-[#46666D]">
               D3-PS04 · Edge-Only Tx · Opt. SCT-013 CT
             </div>
           </div>
@@ -153,7 +154,7 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
           <button
             type="button"
             onClick={onOpenBatchSim}
-            className={`inline-flex items-center gap-1.5 rounded-md border border-emerald-500/60 bg-emerald-500/15 px-3 py-1.5 font-mono text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500/25 active:scale-95 ${focus}`}
+            className={`inline-flex items-center gap-1.5 rounded-lg border border-teal-600/30 bg-gradient-to-r from-[#0D9488]/15 to-[#0EA5E9]/15 px-3 py-1.5 text-xs font-semibold text-[#0F2A2E] transition hover:from-[#0D9488]/25 hover:to-[#0EA5E9]/25 active:scale-[0.99] ${focus}`}
           >
             <Icon>
               <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -164,7 +165,7 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
           <button
             type="button"
             onClick={onOpenSystemModal}
-            className={`inline-flex items-center gap-1.5 rounded-md border border-cyan-500/50 bg-cyan-500/10 px-3 py-1.5 font-mono text-[11px] font-bold text-cyan-300 transition hover:bg-cyan-500/20 active:scale-95 ${focus}`}
+            className={`inline-flex items-center gap-1.5 rounded-lg border border-sky-600/25 bg-white/70 px-3 py-1.5 text-xs font-semibold text-[#0284C7] transition hover:bg-sky-50/90 active:scale-[0.99] ${focus}`}
           >
             <Icon>
               <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -178,8 +179,8 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
       </div>
 
       {/* Row 2: scenarios */}
-      <div className="flex flex-wrap items-center gap-1.5 px-4 pt-2.5" role="group" aria-label="Fault scenarios">
-        <span className="mr-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">Scenario</span>
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-1.5 px-4 pt-2.5 sm:px-6" role="group" aria-label="Fault scenarios">
+        <span className="mr-1 text-[11px] font-semibold text-[#46666D]">Scenario</span>
         {SCENARIOS.map((s) => {
           const active = String(activeScenario) === s.id;
           return (
@@ -188,7 +189,7 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
               type="button"
               aria-pressed={active}
               onClick={() => onTriggerScenario(s.id as unknown as FaultScenario)}
-              className={`inline-flex items-center gap-1.5 rounded-md border bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold transition active:scale-95 ${focus} ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition active:scale-[0.99] ${focus} ${
                 active ? TONE[s.tone].active : TONE[s.tone].idle
               }`}
             >
@@ -200,19 +201,19 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
       </div>
 
       {/* Row 3: sim controls */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-2.5 pt-2.5">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-3 pt-2.5 sm:px-6">
         <div className="flex items-center gap-1.5" role="group" aria-label="Simulation speed">
-          <span className="mr-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">Speed</span>
+          <span className="mr-1 text-[11px] font-semibold text-[#46666D]">Speed</span>
           {([1, 5, 20] as const).map((sp) => (
             <button
               key={sp}
               type="button"
               aria-pressed={simSpeed === sp}
               onClick={() => onChangeSpeed(sp)}
-              className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-bold transition active:scale-95 ${focus} ${
+              className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums transition active:scale-[0.99] ${focus} ${
                 simSpeed === sp
-                  ? 'border-cyan-400 bg-cyan-500/15 text-cyan-300'
-                  : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-500'
+                  ? 'border-sky-600/40 bg-sky-500/15 text-[#0284C7]'
+                  : 'border-white/80 bg-white/55 text-[#46666D] hover:border-sky-500/35 hover:text-[#0F2A2E]'
               }`}
             >
               {sp}x
@@ -223,10 +224,10 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
         <button
           type="button"
           onClick={onTogglePause}
-          className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-[11px] font-bold transition active:scale-95 ${focus} ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium transition active:scale-[0.99] ${focus} ${
             isPaused
-              ? 'border-emerald-400 bg-emerald-500/15 text-emerald-300'
-              : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500'
+              ? 'border-teal-600/40 bg-teal-500/15 text-[#0D9488]'
+              : 'border-white/80 bg-white/55 text-[#0F2A2E] hover:border-teal-500/35'
           }`}
         >
           <Icon>{isPaused ? <path d="M6 4l14 8-14 8z" /> : <path d="M7 4h3v16H7zM14 4h3v16h-3z" />}</Icon>
@@ -237,10 +238,10 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
           type="button"
           onClick={onToggleWifi}
           aria-pressed={!wifiOnline}
-          className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-[11px] font-bold transition active:scale-95 ${focus} ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium tabular-nums transition active:scale-[0.99] ${focus} ${
             wifiOnline
-              ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20'
-              : 'border-amber-400 bg-amber-500/15 text-amber-300'
+              ? 'border-sky-600/30 bg-sky-500/10 text-[#0284C7] hover:bg-sky-500/15'
+              : 'border-amber-500/45 bg-amber-500/15 text-amber-800'
           }`}
         >
           <svg viewBox="0 0 24 20" className="h-3.5 w-4" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -255,20 +256,20 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
 
         {/* Show buffered count whenever offline so the toggle label and state agree */}
         {!wifiOnline && (
-          <span className="animate-pulse font-mono text-[10px] uppercase tracking-wider text-amber-400">
+          <span className="font-mono text-[11px] font-medium text-amber-700">
             Offline · LittleFS buffering
           </span>
         )}
 
-        <div className="ml-auto flex items-center gap-2">
-          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-500">
-            <span className={`h-1.5 w-1.5 rounded-full ${isPaused ? 'bg-amber-400' : 'animate-pulse bg-emerald-400'}`} />
+        <div className="ml-auto flex items-center gap-2.5">
+          <span className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#46666D]">
+            <span className={`h-2 w-2 rounded-full ${isPaused ? 'bg-amber-500' : 'bg-[#10B981]'}`} />
             {isPaused ? 'Paused' : 'Live'}
           </span>
           <button
             type="button"
             onClick={onReset}
-            className={`inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-bold text-slate-300 transition hover:border-rose-400 hover:text-rose-300 active:scale-95 ${focus}`}
+            className={`inline-flex items-center gap-1.5 rounded-lg border border-white/80 bg-white/55 px-3 py-1 text-xs font-medium text-[#46666D] transition hover:border-rose-400/50 hover:text-rose-700 active:scale-[0.99] ${focus}`}
           >
             <Icon>
               <path d="M21 12a9 9 0 1 1-3-6.7" />
