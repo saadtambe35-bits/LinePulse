@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-OVERCLOCK 2027 - Domain 3 / PS-04
-Monitoring and Identification of Unexpected Industrial Machine Downtime
+Domain 3 / PS-04 — Monitoring and Identification of Unexpected Industrial Machine Downtime
 
-PULSE-PUCK (INR 865 ESP32-C3 clip-on node) simulation + evaluation harness.
+LinePulse (INR 985 ESP32-C3 clip-on node, +INR 380 optional SCT-013 CT) simulation + evaluation harness.
+Primary power: 5V Aux / DIN-Rail + 18650 Li-Ion UPS (~48-60h outage backup).
 
 What this script does
 ---------------------

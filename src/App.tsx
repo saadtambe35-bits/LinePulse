@@ -37,6 +37,7 @@ interface WebhookToast {
   id: string;
   title: string;
   body: string;
+  payload: Record<string, unknown>;
 }
 
 function appendTimeline(
@@ -125,32 +126,56 @@ export function App(): React.ReactElement {
   const [batchReport, setBatchReport] = useState<BatchSimReport | null>(null);
   const [batchSeed, setBatchSeed] = useState<number>(2027);
   const [webhookToast, setWebhookToast] = useState<WebhookToast | null>(null);
+  const [showWebhookPayload, setShowWebhookPayload] = useState<boolean>(false);
+  const [replayingCount, setReplayingCount] = useState<number>(0);
+  const [autoDemoActive, setAutoDemoActive] = useState<boolean>(false);
+  const [autoDemoLabel, setAutoDemoLabel] = useState<string>('');
   const alertedEventsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (isPaused) return;
-    const intervalMs = simSpeed === 20 ? 150 : simSpeed === 5 ? 300 : 1000;
-    const stepsPerTick = simSpeed === 20 ? 3 : simSpeed === 5 ? 2 : 1;
+    const effectiveSpeed = autoDemoActive ? 10 : simSpeed;
+    const intervalMs = effectiveSpeed === 20 ? 150 : effectiveSpeed === 10 ? 200 : effectiveSpeed === 5 ? 300 : 1000;
+    const stepsPerTick = effectiveSpeed === 20 ? 3 : effectiveSpeed === 10 ? 2 : effectiveSpeed === 5 ? 2 : 1;
 
     const timer = window.setInterval(() => {
       setBundle((prev) => advanceBundle(prev, stepsPerTick));
     }, intervalMs);
 
     return () => window.clearInterval(timer);
-  }, [isPaused, simSpeed]);
+  }, [isPaused, simSpeed, autoDemoActive]);
 
   const { engine } = bundle;
   const kpis = useMemo(() => computeShiftKpis(engine), [engine]);
 
-  // Trigger simulated WhatsApp / ERP webhook alert when unexpected downtime exceeds 60 seconds
+  // Trigger simulated WhatsApp / MES webhook alert when unexpected downtime exceeds 15 seconds
   useEffect(() => {
     for (const ev of engine.events) {
-      if (!ev.isPlanned && ev.durationSec >= 60 && !alertedEventsRef.current.has(ev.id)) {
+      if (!ev.isPlanned && ev.durationSec >= 15 && !alertedEventsRef.current.has(ev.id)) {
         alertedEventsRef.current.add(ev.id);
+        setShowWebhookPayload(false);
         setWebhookToast({
           id: ev.id,
-          title: `WhatsApp / ERP Webhook Dispatched (${ev.machineId})`,
-          body: `${STATE_LABELS[ev.cause]} exceeded 60s · Loss ₹${Math.round(ev.costInr)} · Notified Maintenance Lead`,
+          title: 'Alert Dispatched → Plant WhatsApp / MES Webhook',
+          body: `${ev.machineId} · ${STATE_LABELS[ev.cause]} persisted >15s · Loss ₹${Math.round(ev.costInr)}`,
+          payload: {
+            event_id: ev.id,
+            machine_id: ev.machineId,
+            cause: ev.cause,
+            confidence: ev.confidence,
+            duration_sec: ev.durationSec,
+            lost_inr: Math.round(ev.costInr),
+            upstream_root_cause: ev.linkedUpstreamMachine ?? null,
+            synced: ev.synced,
+            action:
+              ev.cause === 'JAM'
+                ? 'Clear spindle/die obstruction & inspect drive belt'
+                : ev.cause === 'OVERLOAD'
+                  ? 'Reduce feed load & verify bearing thermal drift'
+                  : ev.cause === 'POWER_LOSS'
+                    ? 'Inspect 440V feeder breaker & switchgear'
+                    : 'Dispatch line supervisor for station restart',
+          },
         });
         break;
       }
@@ -158,10 +183,84 @@ export function App(): React.ReactElement {
   }, [engine.events]);
 
   useEffect(() => {
-    if (!webhookToast) return;
-    const t = window.setTimeout(() => setWebhookToast(null), 6500);
+    if (!webhookToast || showWebhookPayload) return;
+    const t = window.setTimeout(() => setWebhookToast(null), 7000);
     return () => window.clearTimeout(t);
-  }, [webhookToast]);
+  }, [webhookToast, showWebhookPayload]);
+
+  useEffect(() => {
+    if (replayingCount <= 0) return;
+    const t = window.setTimeout(() => setReplayingCount(0), 2600);
+    return () => window.clearTimeout(t);
+  }, [replayingCount]);
+
+  // 1-Click 30s Guided Auto-Demo choreography for judges
+  useEffect(() => {
+    if (!autoDemoActive) return;
+    setIsPaused(false);
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => {
+      timers.push(window.setTimeout(fn, ms));
+    };
+
+    at(0, () => {
+      setSelectedMachineId('LATHE-01');
+      setAutoDemoLabel('Step 1/5 · Injecting Mechanical Jam on LATHE-01');
+      setBundle((prev) => ({ ...prev, engine: triggerScenario(prev.engine, 'JAM', 'LATHE-01', 60) }));
+    });
+    at(5000, () => {
+      setAutoDemoLabel('Step 2/5 · Triggering Upstream-to-Downstream Starvation Cascade');
+      setBundle((prev) => ({
+        ...prev,
+        engine: triggerScenario(prev.engine, 'STARVATION_CASCADE', 'LATHE-01', 60),
+      }));
+    });
+    at(11000, () => {
+      setSelectedMachineId('PRESS-02');
+      setAutoDemoLabel('Step 3/5 · Dropping Wi-Fi + Simulating 440V Power Cut (LittleFS Buffering)');
+      setBundle((prev) => {
+        const offlineEng = prev.engine.wifiOnline ? toggleWifi(prev.engine) : prev.engine;
+        return { ...prev, engine: triggerScenario(offlineEng, 'POWER_LOSS', 'PRESS-02', 60) };
+      });
+    });
+    at(18000, () => {
+      setAutoDemoLabel('Step 4/5 · Restoring Wi-Fi & Replaying LittleFS Buffer');
+      setBundle((prev) => {
+        const q = prev.engine.machines.reduce((s, m) => s + (m.bufferedEventCount ?? 0), 0);
+        if (q > 0) setReplayingCount(q);
+        return { ...prev, engine: prev.engine.wifiOnline ? prev.engine : toggleWifi(prev.engine) };
+      });
+    });
+    at(22000, () => {
+      setSelectedMachineId('LATHE-01');
+      setAutoDemoLabel('Step 5/5 · Operator Stop + Double-Tap Tool Change Attribution');
+      setBundle((prev) => ({
+        ...prev,
+        engine: triggerScenario(prev.engine, 'OPERATOR_STOP', 'LATHE-01', 60),
+      }));
+    });
+    at(25500, () => {
+      setBundle((prev) => ({
+        ...prev,
+        engine: triggerDoubleTapReason(prev.engine, 'LATHE-01', 'TOOL_CHANGE'),
+      }));
+    });
+    at(28500, () => {
+      setAutoDemoLabel('Guided Demo Complete — Returning to Normal Run');
+      setBundle((prev) => ({
+        ...prev,
+        engine: triggerScenario(prev.engine, 'NORMAL', 'LATHE-01', 0),
+      }));
+    });
+    at(30000, () => {
+      setAutoDemoActive(false);
+      setAutoDemoLabel('');
+    });
+
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [autoDemoActive]);
 
   const selectedMachine = useMemo(
     () => engine.machines.find((m) => m.id === selectedMachineId) ?? engine.machines[0],
@@ -174,7 +273,9 @@ export function App(): React.ReactElement {
   );
 
   const handleTriggerScenario = (scenario: FaultScenario) => {
-    // Give faults a 75s window so judges can observe >60s webhook triggers cleanly
+    setAutoDemoActive(false);
+    setAutoDemoLabel('');
+    // Give faults a 75s window so judges can observe >15s webhook triggers cleanly
     const dur = scenario === 'NORMAL' ? 0 : 75;
     setBundle((prev) => ({
       ...prev,
@@ -197,10 +298,16 @@ export function App(): React.ReactElement {
   };
 
   const handleToggleWifi = () => {
-    setBundle((prev) => ({
-      ...prev,
-      engine: toggleWifi(prev.engine),
-    }));
+    setBundle((prev) => {
+      if (!prev.engine.wifiOnline) {
+        const queued = prev.engine.machines.reduce((s, m) => s + (m.bufferedEventCount ?? 0), 0);
+        if (queued > 0) setReplayingCount(queued);
+      }
+      return {
+        ...prev,
+        engine: toggleWifi(prev.engine),
+      };
+    });
   };
 
   const handleOpenBatchSim = () => {
@@ -216,8 +323,12 @@ export function App(): React.ReactElement {
   };
 
   const handleReset = () => {
+    setAutoDemoActive(false);
+    setAutoDemoLabel('');
+    setReplayingCount(0);
     alertedEventsRef.current.clear();
     setWebhookToast(null);
+    setShowWebhookPayload(false);
     setBundle(createWarmedBundle());
     setIsPaused(false);
   };
@@ -230,10 +341,17 @@ export function App(): React.ReactElement {
         isPaused={isPaused}
         wifiOnline={engine.wifiOnline}
         bufferedCount={totalBufferedCount}
+        replayingCount={replayingCount}
+        autoDemoActive={autoDemoActive}
+        autoDemoLabel={autoDemoLabel}
         onTriggerScenario={handleTriggerScenario}
         onChangeSpeed={setSimSpeed}
         onTogglePause={() => setIsPaused((p) => !p)}
         onToggleWifi={handleToggleWifi}
+        onToggleAutoDemo={() => {
+          setAutoDemoLabel('');
+          setAutoDemoActive((v) => !v);
+        }}
         onOpenBatchSim={handleOpenBatchSim}
         onOpenSystemModal={() => setIsSystemModalOpen(true)}
         onReset={handleReset}
@@ -259,11 +377,11 @@ export function App(): React.ReactElement {
           onRecalibrate={handleRecalibrate}
         />
 
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <div className="xl:col-span-6">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-stretch">
+          <div className="flex xl:col-span-6">
             <LiveOscilloscope machine={selectedMachine} />
           </div>
-          <div className="xl:col-span-6">
+          <div className="flex xl:col-span-6">
             <AnalyticsPareto kpis={kpis} events={engine.events} simSec={engine.simSec} />
           </div>
         </div>
@@ -284,6 +402,7 @@ export function App(): React.ReactElement {
         isOpen={isSystemModalOpen}
         liveDowntimeCostInr={kpis.totalCostInr}
         simSec={engine.simSec}
+        selectedMachine={selectedMachine}
         onClose={() => setIsSystemModalOpen(false)}
       />
 
@@ -294,19 +413,31 @@ export function App(): React.ReactElement {
         onClose={() => setIsBatchModalOpen(false)}
       />
 
-      {/* Simulated WhatsApp / ERP Webhook Toast (>60s unexpected downtime) */}
+      {/* Simulated WhatsApp / MES Webhook Toast (>15s unexpected downtime) */}
       {webhookToast && (
         <div
           role="status"
           className="frosted-modal fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-[var(--accent-cobalt-border)] p-3.5"
         >
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--accent-cobalt)]">
-                <span className="h-2 w-2 rounded-full bg-[var(--state-run)]" />
+                <span className="dot-pulse-run h-2 w-2 rounded-full bg-[var(--state-run)]" />
                 {webhookToast.title}
               </div>
               <p className="mt-1 text-xs tabular-nums text-[var(--text-primary)]">{webhookToast.body}</p>
+              <button
+                type="button"
+                onClick={() => setShowWebhookPayload((v) => !v)}
+                className="mt-1.5 font-mono text-[10px] font-semibold text-[var(--accent-cobalt)] underline underline-offset-2 hover:text-[var(--brand-primary)]"
+              >
+                {showWebhookPayload ? 'Hide JSON Payload' : 'View JSON Payload'}
+              </button>
+              {showWebhookPayload && (
+                <pre className="mt-2 max-h-40 overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-2 font-mono text-[10px] leading-snug text-[var(--text-primary)]">
+                  {JSON.stringify(webhookToast.payload, null, 2)}
+                </pre>
+              )}
             </div>
             <button
               type="button"

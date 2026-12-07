@@ -42,6 +42,9 @@ interface MachineView {
   state: string;
   stateLabel: string;
   confidence: number;
+  debouncePct: number;
+  pendingState: string | null;
+  cycleSec: number;
   health: number;
   battery: number;
   online: boolean;
@@ -63,11 +66,15 @@ function toView(m: MachineSnapshot): MachineView {
   const state = String(r.detectedState ?? 'UNKNOWN');
   const labels = STATE_LABELS as unknown as Record<string, string>;
   const tower = s.towerColor ?? s.tower ?? s.towerLight ?? s.stackLight ?? r.tower ?? '—';
+  const pendingRaw = r.pendingState ? String(r.pendingState) : null;
   return {
     id: r.id ?? r.machineId,
     state,
     stateLabel: labels[state] ?? state.replace(/_/g, ' '),
     confidence: pct(r.stateConfidence),
+    debouncePct: Math.max(0, Math.min(100, num(r.debounceProgressPct))),
+    pendingState: pendingRaw ? (labels[pendingRaw] ?? pendingRaw.replace(/_/g, ' ')) : null,
+    cycleSec: num(s.cycleTimeSec, num(r.baseline?.nominalCycleSec, 0)),
     health: pct(r.healthScore),
     battery: pct(puck.batteryPct ?? puck.battery ?? puck.batteryPercent ?? r.batteryPct),
     online: Boolean(puck.wifiOnline ?? puck.online ?? puck.wifi ?? r.wifiOnline ?? true),
@@ -280,7 +287,7 @@ const PulsePuck: React.FC<{ v: MachineView; tone: Tone }> = ({ v, tone }) => {
           )}
         </div>
         <div className="mt-1.5 font-mono text-[10px] text-[var(--text-muted)]">
-          Stray EM Flux (30s Baseline · Opt. SCT-013 CT) · 5V / 3-mo Li-Ion
+          Stray EM Flux (30s Baseline · Opt. SCT-013 CT) · 5V Aux + 18650 UPS (~48–60h)
         </div>
 
         {v.calibration < 100 && (
@@ -381,7 +388,7 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
         </div>
       )}
 
-      {/* state + confidence */}
+      {/* state + confidence + live 3s debounce indicator */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-1">
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${t.border} ${t.bg} ${t.text}`}>
@@ -394,13 +401,45 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
             </span>
           )}
         </div>
-        <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">{Math.round(v.confidence)}% conf</span>
+        <span
+          className="inline-flex cursor-help items-center gap-1 font-mono text-xs tabular-nums text-[var(--text-secondary)]"
+          title="Tri-modal agreement (EM × Vib × Optical Lamp) + 3s debounce window stability"
+        >
+          {Math.round(v.confidence)}% conf
+          <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[var(--border-default)] text-[9px] font-bold text-[var(--text-muted)]">
+            i
+          </span>
+        </span>
       </div>
+
+      {/* live 3s debounce countdown chip */}
+      {v.debouncePct > 0 && v.debouncePct < 100 && (
+        <div className="mt-2 rounded-lg border border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] px-2.5 py-1.5">
+          <div className="flex items-center justify-between font-mono text-[10px] font-semibold tabular-nums text-[var(--accent-cobalt)]">
+            <span>Debouncing {((v.debouncePct / 100) * 3).toFixed(1)}s / 3.0s</span>
+            <span>{v.pendingState ? `→ ${v.pendingState}` : 'Confirming'}</span>
+          </div>
+          <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/80">
+            <div
+              className="h-full rounded-full bg-[var(--accent-cobalt)] transition-[width] duration-200"
+              style={{ width: `${v.debouncePct}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* health */}
       <div className="mt-3">
         <div className="mb-1 flex justify-between text-[11px] text-[var(--text-secondary)]">
-          <span>Health Score</span>
+          <span
+            className="inline-flex cursor-help items-center gap-1"
+            title="Health Score = 100 − vibKurtosisPenalty − tempDriftPenalty − unplannedFaultPenalty"
+          >
+            Health Score
+            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[var(--border-default)] text-[9px] font-bold text-[var(--text-muted)]">
+              i
+            </span>
+          </span>
           <span className={`font-mono font-semibold tabular-nums ${TONE[healthTone].text}`}>{Math.round(v.health)}</span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
@@ -484,9 +523,22 @@ export const ShopFloorTwin: React.FC<ShopFloorTwinProps> = ({
     return LINE.map((id) => byId.get(String(id))).filter((v): v is MachineView => Boolean(v));
   }, [machines]);
 
+  const TAKT_SEC = 6.0;
+  const bottleneckId = React.useMemo(() => {
+    let maxCycle = 0;
+    let maxId: MachineId | null = null;
+    for (const v of views) {
+      if (v.cycleSec > maxCycle) {
+        maxCycle = v.cycleSec;
+        maxId = v.id;
+      }
+    }
+    return maxCycle > TAKT_SEC ? maxId : null;
+  }, [views]);
+
   return (
     <section className="tactile-glass rounded-2xl p-4 text-[var(--text-primary)] md:p-5" aria-label="Shop floor digital twin">
-      <header className="mb-4 flex items-center justify-between">
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="dot-pulse-run h-2.5 w-2.5 rounded-full bg-[var(--state-run)]" />
           <h2 className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">Shop Floor Twin</h2>
@@ -495,6 +547,29 @@ export const ShopFloorTwin: React.FC<ShopFloorTwinProps> = ({
           {LINE.join(' → ')}
         </span>
       </header>
+
+      {/* Slim Line Balancing & Bottleneck Strip */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-white/60 px-3 py-2 font-mono text-[11px] tabular-nums">
+        <span className="font-semibold text-[var(--text-secondary)]">Line Balancing · Takt {TAKT_SEC.toFixed(1)}s:</span>
+        <div className="flex flex-wrap items-center gap-3">
+          {views.map((v) => {
+            const isBottleneck = v.id === bottleneckId;
+            return (
+              <span key={v.id} className="inline-flex items-center gap-1.5">
+                <span className="font-semibold text-[var(--text-primary)]">{v.id}:</span>
+                <span className={isBottleneck ? 'font-bold text-[var(--state-warn)]' : 'text-[var(--state-run)]'}>
+                  {v.cycleSec > 0 ? `${v.cycleSec.toFixed(1)}s` : 'Stopped'}
+                </span>
+                {isBottleneck && (
+                  <span className="rounded border border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] px-1.5 py-0.2 text-[10px] font-bold text-[var(--state-warn)]">
+                    BOTTLENECK
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      </div>
 
       <div className="flex flex-col items-stretch gap-1 md:flex-row md:items-stretch md:gap-0">
         {views.map((v, i) => {

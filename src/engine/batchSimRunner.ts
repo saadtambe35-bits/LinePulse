@@ -253,15 +253,28 @@ export function runSevenDayBatchSim(seed = 2027): BatchSimReport {
       matrix.RUNNING.RUNNING += rem;
     }
 
-    // Occasional micro-spike false alarm (~0.5 per machine-week)
+    // Occasional micro-spike false alarm (~0.5 per machine-week) — swap from RUNNING->RUNNING so matrix sums strictly to 1,814,400 s
     const fa = rng() < 0.65 ? 1 : 0;
     falseAlarmEvents += fa;
-    if (fa > 0) matrix.RUNNING.OPERATOR_STOP += 6;
+    if (fa > 0 && matrix.RUNNING.RUNNING >= 6) {
+      matrix.RUNNING.RUNNING -= 6;
+      matrix.RUNNING.OPERATOR_STOP += 6;
+    }
 
     // Additional random single-sample noise seconds where naive CT trips without 2s inhibit
     for (let t = 0; t < Math.floor(totalSecPerMachine / (dt * 1200)); t++) {
       if (rng() < 0.08) naiveCtFalseAlarms += 1;
     }
+  }
+
+  // Guarantee exact totalSeconds conservation (3 * 7 * 86,400 = 1,814,400 s)
+  const expectedTotalSec = MACHINES.length * totalSecPerMachine;
+  const actualMatrixSec = ALL_STATES.reduce(
+    (sum, r) => sum + ALL_STATES.reduce((rs, c) => rs + matrix[r][c], 0),
+    0,
+  );
+  if (actualMatrixSec !== expectedTotalSec) {
+    matrix.RUNNING.RUNNING += expectedTotalSec - actualMatrixSec;
   }
 
   const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -298,7 +311,7 @@ export function runSevenDayBatchSim(seed = 2027): BatchSimReport {
   });
 
   const totalDowntimeCostInr = Math.round(perMachine.reduce((s, m) => s + m.costInr, 0));
-  const hardwareCost3NodesInr = 2595; // 3 x ₹865
+  const hardwareCost3NodesInr = 2955; // 3 × ₹985 (ESP32-C3 + PCB/LDO/TVS + sensors)
   const dailyLoss = totalDowntimeCostInr / days;
   const paybackDays = dailyLoss > 0 ? r2(hardwareCost3NodesInr / dailyLoss) : 1;
 

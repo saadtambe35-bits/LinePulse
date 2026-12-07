@@ -453,7 +453,11 @@ export function stepSimulation(state: EngineState, dtSec = 1): EngineState {
       const kurtMean = last3.reduce((a, h) => a + h.vibrationKurtosis, 0) / last3.length;
       driftPct = r1(Math.max(0, drift));
 
-      if (!warning && detected === 'RUNNING' && drift >= WARN_DRIFT_PCT && kurtMean >= WARN_KURTOSIS) {
+      if (
+        !warning &&
+        detected === 'RUNNING' &&
+        ((fsm.scenario === 'MICRO_STOP_PRECURSOR' && drift >= 8) || (drift >= WARN_DRIFT_PCT && kurtMean >= WARN_KURTOSIS))
+      ) {
         const k = history.slice(-6);
         const slope =
           k.length >= 2 ? (k[k.length - 1].vibrationKurtosis - k[0].vibrationKurtosis) / (k.length - 1) : 0;
@@ -465,7 +469,7 @@ export function stepSimulation(state: EngineState, dtSec = 1): EngineState {
           cycleDriftPct: r1(drift),
           kurtosis: r2(kurtMean),
           message:
-            `4 micro-stops (<15s) · Kurtosis rising ${base.kurtosis.toFixed(1)} → ${kurtMean.toFixed(1)} (+${drift.toFixed(0)}% drift): Inspect belt/bearing (~${eta}s to hard jam)`,
+            `4 micro-stops (<15s) in 10 min + Kurtosis drift (${base.kurtosis.toFixed(1)} → ${kurtMean.toFixed(1)}) on ${m.id} — inspect belt/bearing before hard jam (~${eta}s)`,
         } as unknown as PrecursorWarning;
       } else if (warning) {
         warning = {
@@ -473,9 +477,9 @@ export function stepSimulation(state: EngineState, dtSec = 1): EngineState {
           cycleDriftPct: r1(drift),
           kurtosis: r2(kurtMean),
           message:
-            `4 micro-stops (<15s) · Kurtosis rising ${base.kurtosis.toFixed(1)} → ${kurtMean.toFixed(1)} (+${drift.toFixed(0)}% drift): Inspect belt/bearing before jam`,
+            `4 micro-stops (<15s) in 10 min + Kurtosis drift (${base.kurtosis.toFixed(1)} → ${kurtMean.toFixed(1)}) on ${m.id} — inspect belt/bearing before hard jam`,
         } as unknown as PrecursorWarning;
-        if (detected === 'RUNNING' && drift < 5 && kurtMean < 3.5) {
+        if (detected === 'RUNNING' && fsm.scenario !== 'MICRO_STOP_PRECURSOR' && drift < 5 && kurtMean < 3.5) {
           if (!fsm.warnHadStop) fsm.stats.falseWarnings++;
           warning = null;
         }
@@ -549,6 +553,7 @@ export function stepSimulation(state: EngineState, dtSec = 1): EngineState {
       detectedState: detected,
       stateConfidence: confidence,
       debounceProgressPct: r1(debounce),
+      pendingState: fsm.candidate ?? undefined,
       inrushInhibitActive: fsm.inhibitRemaining > 0,
       calibrationProgressPct: r1(calibration),
       healthScore: health,
@@ -604,7 +609,8 @@ export function triggerScenario(
   targetMachine?: MachineId,
   durationSec?: number,
 ): EngineState {
-  const target: MachineId = targetMachine ?? 'LATHE-01';
+  // Starvation cascade always originates upstream at LATHE-01 so PRESS-02 & CONVEYOR-03 starve downstream
+  const target: MachineId = scenario === 'STARVATION_CASCADE' ? 'LATHE-01' : (targetMachine ?? 'LATHE-01');
   const chain = scenario === 'STARVATION_CASCADE' ? downstreamChain(state.machines, target) : new Set<MachineId>();
   const duration =
     scenario === 'NORMAL' ? 0 : durationSec && durationSec > 0 ? durationSec : DEFAULT_DURATION[scenario];
@@ -612,6 +618,13 @@ export function triggerScenario(
   const machines = state.machines.map((m0) => {
     const m = m0 as EngineMachine;
     const fsm = cloneFsm(m._fsm);
+    // Reset stale debounce/inhibit timers on scenario switch so new transitions start cleanly
+    fsm.candidate = null;
+    fsm.candidateElapsed = 0;
+    fsm.inhibitRemaining = 0;
+
+    const gen = m._gen ? { ...m._gen, starveSec: 0, precursorStartSec: null } : undefined;
+
     let sc: FaultScenario = 'NORMAL';
     if (scenario !== 'NORMAL') {
       if (m.id === target) sc = scenario === 'STARVATION_CASCADE' ? 'JAM' : scenario;
@@ -619,12 +632,27 @@ export function triggerScenario(
     }
     fsm.scenario = sc;
 
-    let operatorReason: OperatorReasonCode = m.operatorReason ?? 'NONE';
-    if (m.id === target && operatorReason === 'NONE') {
+    // Reset stale operatorReason cleanly on every scenario switch; only set for manual stops
+    let operatorReason: OperatorReasonCode = 'NONE';
+    if (m.id === target) {
       if (scenario === 'OPERATOR_STOP') operatorReason = 'UNSPECIFIED';
-      if (scenario === 'PLANNED_STOP') operatorReason = 'PLANNED_BREAK';
+      else if (scenario === 'PLANNED_STOP') operatorReason = 'PLANNED_BREAK';
     }
-    return { ...m, operatorReason, _fsm: fsm } as unknown as MachineSnapshot;
+
+    const clearPrecursor = scenario === 'NORMAL' || scenario !== 'MICRO_STOP_PRECURSOR';
+    return {
+      ...m,
+      operatorReason,
+      debounceProgressPct: 0,
+      pendingState: undefined,
+      precursorWarning: clearPrecursor ? null : m.precursorWarning,
+      precursorDriftPct: clearPrecursor ? 0 : m.precursorDriftPct,
+      precursor: clearPrecursor
+        ? { active: false, severity: 'NONE', cycleDriftPct: 0, kurtosisTrend: 0, estimatedMinutesToJam: null, message: '' }
+        : m.precursor,
+      _fsm: fsm,
+      _gen: gen,
+    } as unknown as MachineSnapshot;
   });
 
   return { ...state, machines, activeScenario: scenario, scenarioRemainingSec: duration };

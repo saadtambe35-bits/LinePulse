@@ -372,7 +372,7 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
   }, [k.cost]);
 
   return (
-    <section className="tactile-glass rounded-2xl p-4 text-[var(--text-primary)] md:p-5" aria-label="Shift analytics">
+    <section className="tactile-glass flex h-full w-full flex-col rounded-2xl p-4 text-[var(--text-primary)] md:p-5" aria-label="Shift analytics">
       {/* header */}
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -511,12 +511,12 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
       </div>
 
       {/* Event log */}
-      <div className="tactile-subcard mt-4 rounded-xl">
+      <div className="tactile-subcard mt-4 flex flex-1 flex-col rounded-xl">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-2">
           <h3 className="text-xs font-semibold text-[var(--text-primary)]">Stoppage Event Log</h3>
           <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">{sorted.length} events · newest first</span>
         </div>
-        <div className="max-h-80 overflow-x-auto overflow-y-auto">
+        <div className="max-h-96 flex-1 overflow-x-auto overflow-y-auto">
           <table className="w-full border-collapse text-left text-xs tabular-nums">
             <thead className="sticky top-0 bg-[var(--bg-surface-muted)] text-[11px] font-semibold text-[var(--text-secondary)]">
               <tr>

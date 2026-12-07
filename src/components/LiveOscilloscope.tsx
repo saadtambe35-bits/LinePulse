@@ -216,7 +216,7 @@ export const LiveOscilloscope: React.FC<LiveOscilloscopeProps> = ({ machine }) =
   const tmpHi = tmpVals.length ? Math.max(...tmpVals) + 2 : 100;
 
   return (
-    <section className="tactile-glass rounded-2xl p-4 text-[var(--text-primary)] md:p-5" aria-label="Live oscilloscope">
+    <section className="tactile-glass flex h-full w-full flex-col rounded-2xl p-4 text-[var(--text-primary)] md:p-5" aria-label="Live oscilloscope">
       {/* ---------------- Header ---------------- */}
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -297,8 +297,8 @@ export const LiveOscilloscope: React.FC<LiveOscilloscopeProps> = ({ machine }) =
         </div>
       </header>
 
-      {/* ---------------- Channels ---------------- */}
-      <div className="mt-4 grid gap-3">
+      {/* ---------------- Channels (1 per row for full-width legibility & column balance) ---------------- */}
+      <div className="mt-4 grid grid-cols-1 gap-3">
         {/* CH1 */}
         <Channel
           index={1}
@@ -434,7 +434,7 @@ export const LiveOscilloscope: React.FC<LiveOscilloscopeProps> = ({ machine }) =
       </div>
 
       {/* ---------------- Decision trace ---------------- */}
-      <div className="tactile-subcard mt-4 rounded-xl">
+      <div className="tactile-subcard mt-4 flex flex-1 flex-col rounded-xl">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-1.5">
           <div className="flex items-center gap-2">
             <span className="dot-pulse-run h-2 w-2 rounded-full bg-[var(--state-run)]" />
@@ -442,7 +442,7 @@ export const LiveOscilloscope: React.FC<LiveOscilloscopeProps> = ({ machine }) =
           </div>
           <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)]">{trace.length} lines</span>
         </div>
-        <div ref={traceRef} className="max-h-48 overflow-y-auto px-3 py-2 font-mono text-[11px] leading-relaxed" role="log" aria-live="polite">
+        <div ref={traceRef} className="max-h-56 flex-1 overflow-y-auto px-3 py-2 font-mono text-[11px] leading-relaxed" role="log" aria-live="polite">
           {trace.length === 0 ? (
             <div className="text-[var(--text-muted)]">&gt; no decision trace yet</div>
           ) : (

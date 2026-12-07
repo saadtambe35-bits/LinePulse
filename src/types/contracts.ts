@@ -97,8 +97,10 @@ export interface MachineSnapshot {
   detectedState: MachineState;
   groundTruthState: MachineState;
   stateConfidence: number;
-  /** 0..100 progress through debounce window before state commit */
+  /** Normalized debounce progress 0..100 before state commit */
   debounceProgressPct: number;
+  /** Candidate state currently debouncing (optional) */
+  pendingState?: MachineState;
   /** True during motor start-up inrush inhibit window */
   inrushInhibitActive: boolean;
   /** 0..100 progress of 30s Clip-and-Learn baseline calibration */
@@ -199,7 +201,7 @@ export const TWO_TIER_BOM: BomItem[] = [
     role: 'DSP, FSM, LittleFS Ring Buffer, Wi-Fi/BLE',
     prototypeSpec: 'ESP32-C3 SuperMini (4MB Flash)',
     prototypeCostInr: 210,
-    industrialSpec: 'ESP32-S3 + RS-485 / LoRa SX1278 Module',
+    industrialSpec: 'ESP32-C3 Industrial + LoRa SX1278 Module',
     industrialCostInr: 650,
   },
   {
@@ -215,7 +217,7 @@ export const TWO_TIER_BOM: BomItem[] = [
     role: 'Non-invasive motor load & power-loss sensing',
     prototypeSpec: 'SS49E Linear Hall (Stray EM Flux)',
     prototypeCostInr: 45,
-    industrialSpec: 'Shielded Split-Core CT / Industrial Hall',
+    industrialSpec: 'Industrial Hall + Optional SCT-013 CT (+₹380)',
     industrialCostInr: 350,
   },
   {
@@ -235,12 +237,20 @@ export const TWO_TIER_BOM: BomItem[] = [
     industrialCostInr: 260,
   },
   {
-    component: 'Power & Backup',
-    role: 'Survives grid cuts to log POWER_LOSS & alert',
-    prototypeSpec: 'TP4056 + 18650 Li-Ion Cell + Holder',
-    prototypeCostInr: 170,
-    industrialSpec: '24V DC Industrial Buck + Supercap / LiFePO4',
+    component: 'PCB, LDO & EMI Protection',
+    role: 'Custom 2-layer PCB, 3.3V LDO & TVS surge protection',
+    prototypeSpec: 'Custom FR4 PCB + AMS1117-3.3 + TVS Diodes',
+    prototypeCostInr: 120,
+    industrialSpec: '4-Layer Shielded PCB + Isolated DC-DC + ESD/TVS',
+    industrialCostInr: 290,
+  },
+  {
+    component: 'Power & UPS Backup',
+    role: 'Primary 5V Aux + 48–60h 18650 outage ride-through',
+    prototypeSpec: '5V Aux USB + TP4056 + 18650 UPS (~48–60h)',
+    industrialSpec: '24V→5V DIN-Rail Buck + LiFePO4 / Supercap',
     industrialCostInr: 280,
+    prototypeCostInr: 170,
   },
   {
     component: 'Mount & Enclosure',

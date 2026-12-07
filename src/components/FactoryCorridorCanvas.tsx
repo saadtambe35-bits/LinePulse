@@ -316,7 +316,9 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
           {m.id}
         </text>
         <text x="204" y="16" textAnchor="end" fontSize="8.5" fontFamily="monospace" fontWeight="700" fill={color}>
-          {STATE_LABELS[st].toUpperCase()}
+          {m.debounceProgressPct > 0 && m.debounceProgressPct < 100
+            ? `DEB ${((m.debounceProgressPct / 100) * 3).toFixed(1)}/3s`
+            : STATE_LABELS[st].toUpperCase()}
         </text>
         <text x="10" y="32" fontSize="9" fontFamily="monospace" fill="#475569">
           EM {m.currentSample.emFluxNorm.toFixed(2)} · {m.currentSample.vibrationRmsG.toFixed(2)}g · {m.currentSample.frameTempC.toFixed(0)}°C

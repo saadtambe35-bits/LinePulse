@@ -1,5 +1,6 @@
 import React from 'react';
 import { STATE_LABELS, type BatchSimReport, type MachineState } from '../types/contracts';
+import pythonSimScript from '../../python_sim/generate_and_eval.py?raw';
 
 export interface BatchSimModalProps {
   isOpen: boolean;
@@ -32,8 +33,52 @@ const SHORT_STATE: Record<MachineState, string> = {
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
+function triggerDownload(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildGroundTruthCsv(report: BatchSimReport): string {
+  const lines: string[] = [];
+  lines.push('LinePulse 7-DAY SYNTHETIC EVALUATION GROUND-TRUTH SUMMARY');
+  lines.push(`Days,${report.days},Shifts,${report.shifts},TotalHours,${report.totalHours},TotalStopEvents,${report.totalStopEvents}`);
+  lines.push(`DetectionAccuracyPct,${report.detectionAccuracyPct},CauseAccuracyPct,${report.classificationAccuracyPct},FalseAlarmRatePct,${report.falseAlarmRatePct}`);
+  lines.push('');
+  lines.push('CONFUSION MATRIX (SECONDS: ROWS=GROUND_TRUTH, COLS=PREDICTED)');
+  lines.push(['Actual\\Pred', ...STATES].join(','));
+  for (const row of report.confusionMatrix) {
+    lines.push([row.actual, ...STATES.map((c) => row.predicted[c] ?? 0)].join(','));
+  }
+  lines.push('');
+  lines.push('PER-MACHINE RELIABILITY');
+  lines.push('Machine,AvailabilityPct,MTBF_min,MTTR_min,Loss_INR,StopCount');
+  for (const pm of report.perMachine) {
+    lines.push([pm.id, pm.availabilityPct, pm.mtbfMin, pm.mttrMin, pm.costInr, pm.stopCount].join(','));
+  }
+  lines.push('');
+  lines.push('UNPLANNED DOWNTIME PARETO');
+  lines.push('Cause,Count,TotalMin,CostINR,CumulativePct');
+  for (const p of report.pareto) {
+    lines.push([p.cause, p.count, p.totalMin, p.costInr, p.cumulativePct].join(','));
+  }
+  return lines.join('\r\n');
+}
+
 export const BatchSimModal: React.FC<BatchSimModalProps> = ({ isOpen, report, onRerun, onClose }) => {
   if (!isOpen || !report) return null;
+
+  const totalMatrixSec = report.confusionMatrix.reduce(
+    (sum, row) => sum + STATES.reduce((rs, c) => rs + (row.predicted[c] ?? 0), 0),
+    0,
+  );
+  const totalParetoMin = Math.round(report.pareto.reduce((s, p) => s + p.totalMin, 0));
 
   return (
     <div
@@ -62,7 +107,21 @@ export const BatchSimModal: React.FC<BatchSimModalProps> = ({ isOpen, report, on
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => triggerDownload('generate_and_eval.py', pythonSimScript, 'text/x-python;charset=utf-8')}
+              className="frosted-pill rounded-lg px-2.5 py-1.5 text-xs font-semibold !text-[var(--accent-cobalt)]"
+            >
+              Download Python Sim (.py)
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerDownload('linepulse_7day_ground_truth.csv', buildGroundTruthCsv(report), 'text/csv;charset=utf-8')}
+              className="frosted-pill rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+            >
+              Ground-Truth (.csv)
+            </button>
             <button
               type="button"
               onClick={onRerun}
@@ -103,7 +162,7 @@ export const BatchSimModal: React.FC<BatchSimModalProps> = ({ isOpen, report, on
             <div className="tactile-subcard rounded-xl border-[var(--state-warn-border)] p-3">
               <div className="text-[11px] font-medium text-[var(--text-secondary)]">3-Node Kit Cost</div>
               <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--state-warn)]">{inr(report.hardwareCost3NodesInr)}</div>
-              <div className="mt-1 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">₹865/node · 5V Edge-Only Tx</div>
+              <div className="mt-1 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">₹985/node · 5V Aux + 18650 UPS</div>
             </div>
           </div>
 
@@ -184,6 +243,10 @@ export const BatchSimModal: React.FC<BatchSimModalProps> = ({ isOpen, report, on
                   })}
                 </tbody>
               </table>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+              <span>Matrix Total: {totalMatrixSec.toLocaleString('en-IN')} s (3 machines × 7 days × 86,400 s)</span>
+              <span>Reconciled Unplanned Pareto: {totalParetoMin.toLocaleString('en-IN')} min</span>
             </div>
           </div>
 

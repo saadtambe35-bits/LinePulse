@@ -7,10 +7,14 @@ export interface JudgeControlBarProps {
   isPaused: boolean;
   wifiOnline: boolean;
   bufferedCount: number;
+  replayingCount?: number;
+  autoDemoActive?: boolean;
+  autoDemoLabel?: string;
   onTriggerScenario: (s: FaultScenario) => void;
   onChangeSpeed: (s: 1 | 5 | 20) => void;
   onTogglePause: () => void;
   onToggleWifi: () => void;
+  onToggleAutoDemo?: () => void;
   onOpenBatchSim: () => void;
   onOpenSystemModal: () => void;
   onReset: () => void;
@@ -120,10 +124,14 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
   isPaused,
   wifiOnline,
   bufferedCount,
+  replayingCount = 0,
+  autoDemoActive = false,
+  autoDemoLabel = '',
   onTriggerScenario,
   onChangeSpeed,
   onTogglePause,
   onToggleWifi,
+  onToggleAutoDemo,
   onOpenBatchSim,
   onOpenSystemModal,
   onReset,
@@ -151,6 +159,25 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onToggleAutoDemo && (
+            <button
+              type="button"
+              onClick={onToggleAutoDemo}
+              aria-pressed={autoDemoActive}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition active:scale-[0.99] ${focus} ${
+                autoDemoActive ? 'frosted-pill is-active' : 'frosted-pill'
+              }`}
+            >
+              <Icon>
+                {autoDemoActive ? (
+                  <rect x="6" y="6" width="12" height="12" rx="1.5" />
+                ) : (
+                  <polygon points="6,4 20,12 6,20" />
+                )}
+              </Icon>
+              {autoDemoActive ? 'Stop Auto-Demo' : '▶ Auto-Demo (30s)'}
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenBatchSim}
@@ -252,10 +279,22 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
           {wifiOnline ? 'Wi-Fi Online' : `Drop Wi-Fi (Buffered: ${bufferedCount})`}
         </button>
 
-        {/* Show buffered count whenever offline so the toggle label and state agree */}
+        {/* Show LittleFS Ring Buffer badge whenever offline, or replay flush animation on reconnect */}
         {!wifiOnline && (
-          <span className="font-mono text-[11px] font-medium text-[var(--state-warn)]">
-            Offline · LittleFS buffering
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--state-warn)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--state-warn)]" />
+            LittleFS Ring Buffer: {bufferedCount} / 2048 events queued
+          </span>
+        )}
+        {wifiOnline && replayingCount > 0 && (
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--state-run-border)] bg-[var(--state-run-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--state-run)] animate-pulse">
+            <span className="dot-pulse-run h-1.5 w-1.5 rounded-full bg-[var(--state-run)]" />
+            Replaying {replayingCount} buffered event{replayingCount > 1 ? 's' : ''} → SYNCED
+          </span>
+        )}
+        {autoDemoActive && autoDemoLabel && (
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-cobalt)]">
+            {autoDemoLabel}
           </span>
         )}
 

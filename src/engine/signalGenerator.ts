@@ -33,9 +33,9 @@ export interface Baseline {
 
 /** Physical "truth" baselines used to synthesise signals (and the initial learned baseline). */
 export const BASELINES: Record<MachineId, Baseline> = {
-  'LATHE-01': { cycleSec: 12, emFlux: 0.72, vibRmsG: 0.35, kurtosis: 3.0, piezoMv: 40, tempC: 38 },
-  'PRESS-02': { cycleSec: 18, emFlux: 0.8, vibRmsG: 0.5, kurtosis: 3.0, piezoMv: 120, tempC: 45 },
-  'CONVEYOR-03': { cycleSec: 6, emFlux: 0.6, vibRmsG: 0.22, kurtosis: 3.0, piezoMv: 15, tempC: 33 },
+  'LATHE-01': { cycleSec: 5.4, emFlux: 0.72, vibRmsG: 0.35, kurtosis: 3.0, piezoMv: 40, tempC: 38 },
+  'PRESS-02': { cycleSec: 6.2, emFlux: 0.8, vibRmsG: 0.5, kurtosis: 3.0, piezoMv: 120, tempC: 45 },
+  'CONVEYOR-03': { cycleSec: 5.9, emFlux: 0.6, vibRmsG: 0.22, kurtosis: 3.0, piezoMv: 15, tempC: 33 },
 };
 
 export const PLANNED_REASONS: ReadonlySet<OperatorReasonCode> = new Set<OperatorReasonCode>([
@@ -45,9 +45,9 @@ export const PLANNED_REASONS: ReadonlySet<OperatorReasonCode> = new Set<Operator
   'MAINTENANCE',
 ]);
 
-export const STARVATION_DELAY_SEC = 6;
+export const STARVATION_DELAY_SEC = 2;
 export const INRUSH_SEC = 2;
-export const PRECURSOR_RAMP_SEC = 20;
+export const PRECURSOR_RAMP_SEC = 12;
 export const PRECURSOR_DRIFT_START_PCT = 10;
 export const PRECURSOR_DRIFT_END_PCT = 32;
 export const PRECURSOR_KURTOSIS_END = 6.8;
@@ -230,9 +230,10 @@ export function generateNextSample(
       break;
     case 'MICRO_STOP_PRECURSOR': {
       rt.precursorStartSec ??= simSec;
-      p = clamp((simSec - rt.precursorStartSec) / PRECURSOR_RAMP_SEC, 0, 1);
-      if (p >= 1) own = 'JAM';
-      else if (p > 0)
+      const elapsed = simSec - rt.precursorStartSec;
+      p = clamp(elapsed / PRECURSOR_RAMP_SEC, 0.28, 1);
+      if (elapsed >= PRECURSOR_RAMP_SEC) own = 'JAM';
+      else
         drift = PRECURSOR_DRIFT_START_PCT + (PRECURSOR_DRIFT_END_PCT - PRECURSOR_DRIFT_START_PCT) * p;
       break;
     }
