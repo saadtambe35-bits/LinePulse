@@ -209,7 +209,7 @@ export const TWO_TIER_BOM: BomItem[] = [
     role: 'RMS, Kurtosis, Double-Tap & Frame Temp',
     prototypeSpec: 'MPU6050 3-Axis IMU + Die Temp',
     prototypeCostInr: 100,
-    industrialSpec: 'Industrial MEMS (ADXL345 / IIS3DWB) + PT100',
+    industrialSpec: 'Industrial MEMS (ADXL345 / LSM6DSO) + NTC/DS18B20',
     industrialCostInr: 480,
   },
   {
@@ -257,7 +257,7 @@ export const TWO_TIER_BOM: BomItem[] = [
     role: '10-sec magnetic clip-on & local status',
     prototypeSpec: '2× Neodymium Magnets + Buzzer + LED + Box',
     prototypeCostInr: 140,
-    industrialSpec: 'IP65 Die-Cast / ASA Magnetic Housing',
+    industrialSpec: 'IP65 ASA / Polycarbonate Magnetic Housing',
     industrialCostInr: 220,
   },
 ];

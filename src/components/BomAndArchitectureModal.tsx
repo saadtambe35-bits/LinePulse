@@ -129,13 +129,18 @@ const BomTab: React.FC<{ liveDowntimeCostInr: number; simSec: number }> = ({ liv
   const savings = Math.round((1 - bom.industrialTotal / PLC_RETROFIT_INR) * 100);
   const kit3Cost = bom.prototypeTotal * 3;
   const estDailyLoss = simSec > 30 && liveDowntimeCostInr > 0 ? Math.round((liveDowntimeCostInr / simSec) * 86400) : 23211;
-  const paybackHours = estDailyLoss > 0 ? ((kit3Cost / estDailyLoss) * 24).toFixed(1) : '2.7';
+  const savedPerDay = estDailyLoss * 0.2;
+  const paybackHours = savedPerDay > 0 ? ((kit3Cost / savedPerDay) * 24).toFixed(1) : '15.3';
 
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-3">
         <TierCard title="24h Hackathon Prototype" sub="Tier 1 (Per Node)" total={inr(bom.prototypeTotal)} tone="amber" />
-        <TierCard title="Industrial Production Spec" sub="Tier 2 (Per Node)" total={inr(bom.industrialTotal)} tone="emerald" />
+        <TierCard title="Industrial Production Spec" sub="Tier 2 (Per Node)" total={inr(bom.industrialTotal)} tone="emerald">
+          <div className="mt-2 text-[11px] text-[var(--text-secondary)]">
+            (500+ unit production pricing)
+          </div>
+        </TierCard>
         <TierCard title="Traditional PLC Retrofit" sub="Baseline" total={`${inr(PLC_RETROFIT_INR)}+`} tone="rose">
           <div className="mt-2 text-[11px] text-[var(--text-secondary)]">
             Industrial LinePulse is ≈{savings}% cheaper per machine.
@@ -150,7 +155,7 @@ const BomTab: React.FC<{ liveDowntimeCostInr: number; simSec: number }> = ({ liv
             3-Stage Shop-Floor Scaling Plan &amp; Dynamic ROI
           </h4>
           <span className="rounded-md border border-[var(--state-run-border)] bg-[var(--state-run-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--state-run)]">
-            3-Node Kit ({inr(kit3Cost)}) Payback: ~{paybackHours} hrs (vs {inr(estDailyLoss)}/day loss)
+            3-Node Kit ({inr(kit3Cost)}) Payback: ~{paybackHours} hrs (&lt;1 day) at 20% downtime reduction
           </span>
         </div>
         <div className="mt-3 grid gap-2.5 md:grid-cols-3">
@@ -166,7 +171,7 @@ const BomTab: React.FC<{ liveDowntimeCostInr: number; simSec: number }> = ({ liv
           </div>
           <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs">
             <div className="font-mono text-[11px] font-semibold text-[var(--state-run)]">Stage 3 · 50-Machine Floor</div>
-            <div className="mt-1 font-semibold text-[var(--text-primary)]">Nodes + ₹3,500 RPi / ESP32-S3 Gateway</div>
+            <div className="mt-1 font-semibold text-[var(--text-primary)]">Nodes + 2× ESP32-S3 / RPi Zero 2W Gateways (₹3,500 ea.)</div>
             <p className="mt-1 text-[11px] text-[var(--text-secondary)]">1 gateway handles 20–30 nodes via MQTT/LoRaWAN → ERP/MES.</p>
           </div>
         </div>
