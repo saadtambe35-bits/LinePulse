@@ -15,6 +15,7 @@ export interface FactoryCorridorCanvasProps {
   timeline: Record<MachineId, TimelineSegment[]>;
   legacyFalseAlarms: number;
   inrushSuppressedCount: number;
+  falseAlarmCount?: number;
   onSelectMachine: (id: MachineId) => void;
 }
 
@@ -58,6 +59,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
   timeline,
   legacyFalseAlarms,
   inrushSuppressedCount,
+  falseAlarmCount = 0,
   onSelectMachine,
 }) => {
   const [xrayMode, setXrayMode] = useState<boolean>(true);
@@ -619,7 +621,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
             </div>
           </div>
           <span className="shrink-0 rounded-md border border-[var(--accent-cobalt-border)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[var(--accent-cobalt)]">
-            Inrush Blocked: {inrushSuppressedCount} · 0 False
+            Inrush Blocked: {inrushSuppressedCount} · {falseAlarmCount} False
           </span>
         </div>
       </div>

@@ -184,7 +184,7 @@ export function App(): React.ReactElement {
 
   useEffect(() => {
     if (!webhookToast || showWebhookPayload) return;
-    const t = window.setTimeout(() => setWebhookToast(null), 7000);
+    const t = window.setTimeout(() => setWebhookToast(null), 4000);
     return () => window.clearTimeout(t);
   }, [webhookToast, showWebhookPayload]);
 
@@ -366,6 +366,7 @@ export function App(): React.ReactElement {
           timeline={bundle.timeline}
           legacyFalseAlarms={bundle.legacyFalseAlarms}
           inrushSuppressedCount={bundle.inrushSuppressedCount}
+          falseAlarmCount={kpis.falseAlarmCount}
           onSelectMachine={setSelectedMachineId}
         />
 
@@ -413,11 +414,11 @@ export function App(): React.ReactElement {
         onClose={() => setIsBatchModalOpen(false)}
       />
 
-      {/* Simulated WhatsApp / MES Webhook Toast (>15s unexpected downtime) */}
+      {/* Simulated WhatsApp / MES Webhook Toast (>15s unexpected downtime, top-right below navbar) */}
       {webhookToast && (
         <div
           role="status"
-          className="frosted-modal fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-[var(--accent-cobalt-border)] p-3.5"
+          className="frosted-modal fixed top-36 right-5 z-50 max-w-sm rounded-xl border border-[var(--accent-cobalt-border)] p-3.5"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">

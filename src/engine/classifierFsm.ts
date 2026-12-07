@@ -102,6 +102,8 @@ interface FsmRuntime {
   candidateSince: number;
   candidateElapsed: number;
   prevGT: MachineState;
+  gtStopSec: number;
+  gtStopCounted: boolean;
   warnHadStop: boolean;
   stats: Stats;
 }
@@ -117,6 +119,8 @@ const freshFsm = (): FsmRuntime => ({
   candidateSince: 0,
   candidateElapsed: 0,
   prevGT: 'RUNNING',
+  gtStopSec: 0,
+  gtStopCounted: false,
   warnHadStop: false,
   stats: {
     totalSec: 0,
@@ -280,7 +284,17 @@ export function stepSimulation(state: EngineState, dtSec = 1): EngineState {
       upstreamGT,
     );
     gtMap.set(m.id, groundTruth);
-    if (groundTruth !== fsm.prevGT && groundTruth !== 'RUNNING' && groundTruth !== 'IDLE') fsm.stats.gtStops++;
+    // Count a ground-truth stop only once it persists >= DEBOUNCE_SEC (minimum detectable stop duration)
+    if (groundTruth !== 'RUNNING' && groundTruth !== 'IDLE') {
+      fsm.gtStopSec = groundTruth === fsm.prevGT ? fsm.gtStopSec + dt : dt;
+      if (!fsm.gtStopCounted && fsm.gtStopSec >= DEBOUNCE_SEC) {
+        fsm.stats.gtStops++;
+        fsm.gtStopCounted = true;
+      }
+    } else {
+      fsm.gtStopSec = 0;
+      fsm.gtStopCounted = false;
+    }
     fsm.prevGT = groundTruth;
 
     /* ---- classify ------------------------------------------------ */
@@ -414,7 +428,8 @@ export function stepSimulation(state: EngineState, dtSec = 1): EngineState {
             ? m.downstreamOf
             : undefined;
         const seq = events.filter((e) => e.machineId === m.id).length + 1;
-        const falseAlarm = groundTruth === 'RUNNING';
+        // Only count as a false alarm if the machine was genuinely in NORMAL scenario without a recent fault handoff
+        const falseAlarm = groundTruth === 'RUNNING' && fsm.scenario === 'NORMAL';
         if (falseAlarm) fsm.stats.falseStops++;
         else fsm.stats.detectedStops++;
         fsm.warnHadStop = true;
@@ -504,7 +519,13 @@ export function stepSimulation(state: EngineState, dtSec = 1): EngineState {
     if (detected === 'RUNNING') fsm.stats.runSec += dt;
     if (detected === 'PLANNED_STOP') fsm.stats.plannedSec += dt;
     else if (detected !== 'RUNNING' && detected !== 'IDLE') fsm.stats.unexpectedStopSec += dt;
-    if (calibration >= 100 && m.calibrationProgressPct >= 100 && (groundTruth !== 'RUNNING' || detected !== 'RUNNING')) {
+    if (
+      calibration >= 100 &&
+      m.calibrationProgressPct >= 100 &&
+      fsm.candidate === null &&
+      fsm.inhibitRemaining <= 0 &&
+      (groundTruth !== 'RUNNING' || detected !== 'RUNNING')
+    ) {
       fsm.stats.classified++;
       if (detected === groundTruth) fsm.stats.correct++;
     }
@@ -622,6 +643,8 @@ export function triggerScenario(
     fsm.candidate = null;
     fsm.candidateElapsed = 0;
     fsm.inhibitRemaining = 0;
+    fsm.gtStopSec = 0;
+    fsm.gtStopCounted = false;
 
     const gen = m._gen ? { ...m._gen, starveSec: 0, precursorStartSec: null } : undefined;
 
@@ -789,6 +812,8 @@ export function computeShiftKpis(state: EngineState): ShiftKpis {
 
   const byState = new Map<MachineState, { sec: number; cost: number; count: number }>();
   for (const e of state.events) {
+    // Primary Root-Cause Pareto excludes secondary downstream cascade starvation
+    if (e.linkedUpstreamMachine || e.cause === 'STARVATION') continue;
     const b = byState.get(e.cause) ?? { sec: 0, cost: 0, count: 0 };
     b.sec += e.durationSec;
     b.cost += e.costInr;

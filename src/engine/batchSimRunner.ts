@@ -20,7 +20,7 @@ const ALL_STATES: MachineState[] = [
 
 const MACHINES: { id: MachineId; name: string; hourlyCostInr: number; baseEm: number; baseVib: number }[] = [
   { id: 'LATHE-01', name: 'CNC Lathe-01', hourlyCostInr: 1800, baseEm: 0.72, baseVib: 0.35 },
-  { id: 'PRESS-02', name: 'Hydraulic Press-02', hourlyCostInr: 2400, baseEm: 0.8, baseVib: 0.5 },
+  { id: 'PRESS-02', name: 'Hydraulic Press-02', hourlyCostInr: 1500, baseEm: 0.8, baseVib: 0.5 },
   { id: 'CONVEYOR-03', name: 'Packaging Line-03', hourlyCostInr: 1200, baseEm: 0.6, baseVib: 0.22 },
 ];
 
@@ -290,8 +290,8 @@ export function runSevenDayBatchSim(seed = 2027): BatchSimReport {
     predicted: { ...matrix[actual] },
   }));
 
-  const unplannedStates: MachineState[] = ['STARVATION', 'JAM', 'POWER_LOSS', 'OPERATOR_STOP', 'OVERLOAD'];
-  const sortedPareto = unplannedStates
+  const primaryParetoStates: MachineState[] = ['JAM', 'POWER_LOSS', 'OVERLOAD', 'OPERATOR_STOP'];
+  const sortedPareto = primaryParetoStates
     .map((cause) => ({
       cause,
       label: STATE_LABELS[cause],

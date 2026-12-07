@@ -234,7 +234,7 @@ export const BatchSimModal: React.FC<BatchSimModalProps> = ({ isOpen, report, on
                                 : 'text-[var(--border-strong)]';
                           return (
                             <td key={c} className={`px-2 py-1.5 text-right tabular-nums ${bg}`}>
-                              {val.toLocaleString('en-IN')}
+                              {val.toLocaleString('en-US')}
                             </td>
                           );
                         })}
@@ -245,8 +245,8 @@ export const BatchSimModal: React.FC<BatchSimModalProps> = ({ isOpen, report, on
               </table>
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-              <span>Matrix Total: {totalMatrixSec.toLocaleString('en-IN')} s (3 machines × 7 days × 86,400 s)</span>
-              <span>Reconciled Unplanned Pareto: {totalParetoMin.toLocaleString('en-IN')} min</span>
+              <span>Matrix Total: {totalMatrixSec.toLocaleString('en-US')} s (3 machines × 7 days × 86,400 s)</span>
+              <span>Primary Root-Cause Pareto: {totalParetoMin.toLocaleString('en-US')} min</span>
             </div>
           </div>
 
@@ -282,7 +282,7 @@ export const BatchSimModal: React.FC<BatchSimModalProps> = ({ isOpen, report, on
 
             <div className="tactile-subcard rounded-xl p-3.5">
               <h3 className="mb-2 text-xs font-semibold text-[var(--text-primary)]">
-                7-Day Unplanned Downtime Pareto
+                7-Day Primary Root-Cause Pareto (Cascade Excluded)
               </h3>
               <div className="space-y-2">
                 {report.pareto.map((p) => (

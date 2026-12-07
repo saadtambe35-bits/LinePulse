@@ -25,6 +25,19 @@ const pct = (v: unknown): number => {
 const stateLabel = (s: string): string =>
   (STATE_LABELS as unknown as Record<string, string>)[s] ?? s.replace(/_/g, ' ');
 
+const PARETO_SHORT_LABELS: Record<string, string> = {
+  RUNNING: 'Running',
+  IDLE: 'Idle',
+  PLANNED_STOP: 'Planned',
+  POWER_LOSS: 'Power Loss',
+  JAM: 'Mech. Jam',
+  OVERLOAD: 'Overload',
+  STARVATION: 'Starvation',
+  OPERATOR_STOP: 'Op. Stop',
+};
+
+const shortCause = (s: string): string => PARETO_SHORT_LABELS[s] ?? stateLabel(s);
+
 interface EventView {
   key: string;
   machine: string;
@@ -303,7 +316,7 @@ const ParetoChart: React.FC<{ rows: ParetoRow[] }> = ({ rows }) => {
                 {r.totalMin.toFixed(1)}
               </text>
               <text x={cx(i)} y={PH - M.b + 14} textAnchor="middle" fontSize="10" fill="#0f172a" fontWeight="600">
-                {stateLabel(r.cause).length > 13 ? `${stateLabel(r.cause).slice(0, 12)}…` : stateLabel(r.cause)}
+                {shortCause(r.cause)}
               </text>
               <text x={cx(i)} y={PH - M.b + 27} textAnchor="middle" fontSize="9" fill="#d97706" fontFamily="monospace">
                 {inr(r.costInr)}
@@ -353,9 +366,19 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
   const sorted = React.useMemo(() => [...ev].sort((a, b) => b.startSec - a.startSec), [ev]);
 
   const rows = React.useMemo(() => {
-    const base = k.pareto ?? deriveParetoFromEvents(ev);
+    const primaryEvents = ev.filter((e) => !e.upstream && e.cause !== 'STARVATION');
+    const base = k.pareto ?? deriveParetoFromEvents(primaryEvents);
     return [...base].sort((a, b) => b.totalMin - a.totalMin);
   }, [k.pareto, ev]);
+
+  const cascadeSummary = React.useMemo(() => {
+    const secEvents = ev.filter((e) => Boolean(e.upstream) || e.cause === 'STARVATION');
+    return {
+      count: secEvents.length,
+      totalMin: secEvents.reduce((s, e) => s + e.durationMin, 0),
+      costInr: secEvents.reduce((s, e) => s + e.costInr, 0),
+    };
+  }, [ev]);
 
   const availColor = k.availability >= 85 ? '#15803d' : k.availability >= 65 ? '#d97706' : '#dc2626';
   const [flash, setFlash] = React.useState(false);
@@ -491,7 +514,12 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
       {/* Pareto */}
       <div className="tactile-subcard mt-4 rounded-xl p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold text-[var(--text-primary)]">Downtime Pareto</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-xs font-semibold text-[var(--text-primary)]">Primary Root-Cause Pareto</h3>
+            <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+              Cascade Excluded
+            </span>
+          </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-[var(--text-muted)]">
             <span className="inline-flex items-center gap-1">
               <span className="h-2 w-2 rounded-sm bg-[var(--state-fault)]" /> vital few (≤80%)
@@ -639,8 +667,11 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
                 <span className="font-bold text-amber-900">Top Maintenance Action Item: </span>
                 {rows.length > 0 ? (
                   <span className="text-amber-800">
-                    Prioritize <strong>{stateLabel(rows[0].cause)}</strong> ({fixed(rows[0].totalMin, 1)} min lost · {inr(rows[0].costInr)}),
-                    which accounts for {fixed(rows[0].cumulativePct, 0)}% of unplanned downtime loss.
+                    Prioritize primary root cause <strong>{stateLabel(rows[0].cause)}</strong> ({fixed(rows[0].totalMin, 1)} min primary · {inr(rows[0].costInr)},{' '}
+                    {fixed(rows[0].cumulativePct, 0)}% of primary downtime)
+                    {cascadeSummary.count > 0
+                      ? ` — also triggered ${fixed(cascadeSummary.totalMin, 1)} min (${inr(cascadeSummary.costInr)}) of downstream Starvation cascade.`
+                      : '.'}
                   </span>
                 ) : (
                   <span className="text-amber-800">Line running at nominal baseline — zero unexpected stoppages logged.</span>

@@ -176,7 +176,7 @@ export function createInitialMachines(): MachineSnapshot[] {
   const roundVal = (n: number) => Math.round(n * 1000) / 1000;
   return [
     make('LATHE-01', 'CNC Lathe-01', 'Primary Turning Cell', 1800),
-    make('PRESS-02', 'Hydraulic Press-02', 'Stamping & Forming', 2400, 'LATHE-01'),
+    make('PRESS-02', 'Hydraulic Press-02', 'Stamping & Forming', 1500, 'LATHE-01'),
     make('CONVEYOR-03', 'Packaging Line-03', 'End-of-Line Conveyor', 1200, 'PRESS-02'),
   ];
 }
