@@ -37,7 +37,7 @@ export const BatchSimModal: React.FC<BatchSimModalProps> = ({ isOpen, report, on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/35 p-3 backdrop-blur-xs"
+      className="frosted-backdrop fixed inset-0 z-50 flex items-center justify-center p-3"
       onClick={onClose}
       role="presentation"
     >
@@ -52,7 +52,7 @@ export const BatchSimModal: React.FC<BatchSimModalProps> = ({ isOpen, report, on
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[var(--state-run)]" />
+              <span className="dot-pulse-run h-2 w-2 rounded-full bg-[var(--state-run)]" />
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 7-Day Multi-Shift Batch Validation ({report.days} Days · {report.shifts} Shifts · {report.totalHours} Hours)
               </h2>

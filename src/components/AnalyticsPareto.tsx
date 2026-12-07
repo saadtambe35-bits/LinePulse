@@ -578,7 +578,7 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
       {showPdfReport &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b101b]/75 p-4 backdrop-blur-sm"
+            className="frosted-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
             onClick={() => setShowPdfReport(false)}
             role="presentation"
           >
@@ -587,7 +587,7 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
               aria-modal="true"
               aria-label="LinePulse Automated Shift Report"
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-700 bg-white p-6 text-slate-900 shadow-2xl"
+              className="frosted-modal max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 text-slate-900"
             >
               <div className="flex items-start justify-between border-b border-slate-200 pb-3">
                 <div>

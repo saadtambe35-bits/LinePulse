@@ -187,7 +187,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   cy={cy + 6}
                   r={14 + 5 * emPulse}
                   fill="none"
-                  stroke={isFault ? '#dc2626' : '#ea580c'}
+                  stroke={isFault ? '#dc2626' : '#b36e34'}
                   strokeWidth="1.6"
                   strokeDasharray="4 3"
                 />
@@ -196,7 +196,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   cy={cy + 6}
                   r={22 + 7 * emPulse}
                   fill="none"
-                  stroke={isFault ? '#d97706' : '#f97316'}
+                  stroke={isFault ? '#d97706' : '#d99f66'}
                   strokeWidth="1.2"
                   strokeDasharray="3 4"
                 />
@@ -244,7 +244,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
             height="20"
             rx="5"
             fill="#ffffff"
-            stroke={m.wifiOnline ? '#ea580c' : '#d97706'}
+            stroke={m.wifiOnline ? '#b36e34' : '#d97706'}
             strokeWidth="1.7"
           />
           {/* Neodymium magnet base strip */}
@@ -263,7 +263,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
             <path
               d="M 10 -4 Q 14 -8 18 -4 M 7 -7 Q 14 -13 21 -7"
               fill="none"
-              stroke="#ea580c"
+              stroke="#b36e34"
               strokeWidth="1.4"
               opacity={0.5 + 0.5 * Math.abs(Math.sin(phase * 1.8))}
             />
@@ -335,7 +335,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
       {/* Top Canvas Header */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[var(--state-run)]" />
+          <span className="dot-pulse-run h-2.5 w-2.5 rounded-full bg-[var(--state-run)]" />
           <h2 className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">
             Live Factory Floor Digital Twin — Zero-Wire Shop-Floor Simulation
           </h2>
@@ -365,7 +365,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
       </div>
 
       {/* Animated SVG Factory Corridor */}
-      <div className="overflow-hidden rounded-xl border border-white/85 bg-white/55 shadow-inner backdrop-blur-sm">
+      <div className="twin-well overflow-hidden">
         <svg viewBox="0 0 1000 295" className="h-auto w-full select-none" role="img" aria-label="Animated 3-machine factory line">
           <defs>
             <pattern id="grid-bg" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -411,10 +411,8 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                 fill="none"
                 stroke="#d97706"
                 strokeWidth="2"
-                strokeDasharray="6 4"
-              >
-                <animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.9s" repeatCount="indefinite" />
-              </path>
+                className="glow-cascade-line"
+              />
               <rect x="255" y="22" width="166" height="20" rx="4" fill="#fffbeb" stroke="#fde68a" strokeWidth="1.2" />
               <text x="338" y="35.5" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#d97706">
                 CASCADE: {upstreamFault.id} → {starvationVictim.id}
@@ -501,7 +499,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   y1="154"
                   x2="174"
                   y2="162"
-                  stroke={latheSt === 'JAM' ? '#dc2626' : '#ea580c'}
+                  stroke={latheSt === 'JAM' ? '#dc2626' : '#b36e34'}
                   strokeWidth="1.5"
                 />
               </g>

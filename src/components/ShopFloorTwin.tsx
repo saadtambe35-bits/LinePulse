@@ -206,8 +206,8 @@ const FlowConnector: React.FC<{ cascade: boolean; flowing: boolean }> = ({ casca
     <div className="relative flex shrink-0 items-center justify-center md:w-28 md:self-stretch">
       {/* horizontal (md+) */}
       <svg viewBox="0 0 112 24" className={`hidden h-6 w-full md:block ${cascade ? 'animate-pulse' : ''}`} aria-hidden>
-        <line x1="2" y1="12" x2="96" y2="12" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray="8 6" opacity={cascade ? 1 : 0.85}>
-          {(flowing || cascade) && (
+        <line x1="2" y1="12" x2="96" y2="12" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={cascade ? undefined : '8 6'} className={cascade ? 'glow-cascade-line' : undefined} opacity={cascade ? 1 : 0.85}>
+          {flowing && !cascade && (
             <animate attributeName="stroke-dashoffset" from="14" to="0" dur={speed} repeatCount="indefinite" />
           )}
         </line>
@@ -215,8 +215,8 @@ const FlowConnector: React.FC<{ cascade: boolean; flowing: boolean }> = ({ casca
       </svg>
       {/* vertical (mobile) */}
       <svg viewBox="0 0 24 56" className={`h-14 w-6 md:hidden ${cascade ? 'animate-pulse' : ''}`} aria-hidden>
-        <line x1="12" y1="2" x2="12" y2="42" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray="8 6">
-          {(flowing || cascade) && (
+        <line x1="12" y1="2" x2="12" y2="42" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={cascade ? undefined : '8 6'} className={cascade ? 'glow-cascade-line' : undefined}>
+          {flowing && !cascade && (
             <animate attributeName="stroke-dashoffset" from="14" to="0" dur={speed} repeatCount="indefinite" />
           )}
         </line>
@@ -252,10 +252,12 @@ const PulsePuck: React.FC<{ v: MachineView; tone: Tone }> = ({ v, tone }) => {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="relative flex h-3 w-3">
-              <span className="relative inline-flex h-3 w-3 rounded-full" style={{ backgroundColor: t.hex }} />
+              <span className={`relative inline-flex h-3 w-3 rounded-full ${v.state === 'RUNNING' ? 'dot-pulse-run' : ''}`} style={{ backgroundColor: t.hex }} />
             </span>
             <span className="text-[11px] font-semibold text-[var(--text-primary)]">LinePulse</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--puck-node-accent)]" title="Edge Sensor Node" />
+            <span className="puck-bronze-badge rounded px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wide">
+              EDGE
+            </span>
           </div>
           <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[var(--text-primary)]">
             <BatteryIcon pct={v.battery} />
@@ -323,6 +325,15 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
   const t = TONE[tone];
   const healthTone: Tone = v.health < 40 ? 'rose' : v.health < 70 ? 'amber' : 'emerald';
 
+  const stateGlow =
+    v.state === 'JAM' || v.state === 'POWER_LOSS'
+      ? 'glow-fault'
+      : v.state === 'OVERLOAD' || v.state === 'STARVATION' || v.state === 'OPERATOR_STOP' || v.precursor.active
+        ? 'glow-warn'
+        : v.state === 'RUNNING'
+          ? 'glow-run'
+          : '';
+
   const ring = selected
     ? 'border-[var(--accent-cobalt)] ring-2 ring-[#1d4ed8]/15'
     : cascadeVictim
@@ -343,7 +354,7 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
           onSelect();
         }
       }}
-      className={`tactile-subcard relative flex min-w-0 flex-1 cursor-pointer flex-col rounded-xl p-4 outline-none transition focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40 ${ring}`}
+      className={`tactile-subcard relative flex min-w-0 flex-1 cursor-pointer flex-col rounded-xl p-4 outline-none transition focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40 ${ring} ${stateGlow}`}
     >
       {/* header */}
       <div className="flex items-start justify-between gap-2">
@@ -477,7 +488,7 @@ export const ShopFloorTwin: React.FC<ShopFloorTwinProps> = ({
     <section className="tactile-glass rounded-2xl p-4 text-[var(--text-primary)] md:p-5" aria-label="Shop floor digital twin">
       <header className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[var(--state-run)]" />
+          <span className="dot-pulse-run h-2.5 w-2.5 rounded-full bg-[var(--state-run)]" />
           <h2 className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">Shop Floor Twin</h2>
         </div>
         <span className="font-mono text-[11px] text-[var(--text-muted)]">

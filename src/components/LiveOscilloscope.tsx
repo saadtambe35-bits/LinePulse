@@ -366,12 +366,12 @@ export const LiveOscilloscope: React.FC<LiveOscilloscopeProps> = ({ machine }) =
         <Channel
           index={3}
           title="Piezo Burst · Frame Temp"
-          accent="#ea580c"
+          accent="#b36e34"
           readout={last ? `${last.piezoBurstMv.toFixed(0)} mV · ${last.frameTempC.toFixed(1)} °C` : '—'}
           legend={
             <>
               <Key color="#1d4ed8" text="Piezo burst mV" />
-              <Key color="#ea580c" text="Frame temp °C" />
+              <Key color="#b36e34" text="Frame temp °C" />
               <span className="text-[var(--text-muted)]">rising temp + burst = thermal-overload correlation</span>
             </>
           }
@@ -385,11 +385,11 @@ export const LiveOscilloscope: React.FC<LiveOscilloscopeProps> = ({ machine }) =
                 opacity="0.1"
               />
               <path d={pathOf(pzVals, 0, pzHi)} fill="none" stroke="#1d4ed8" strokeWidth="1.6" strokeLinejoin="round" />
-              <path d={pathOf(tmpVals, tmpLo, tmpHi)} fill="none" stroke="#ea580c" strokeWidth="2" strokeLinejoin="round" />
-              <text x={W - PAD.r - 2} y={PAD.t + 9} textAnchor="end" fontSize="9" fill="#ea580c" fontFamily="monospace">
+              <path d={pathOf(tmpVals, tmpLo, tmpHi)} fill="none" stroke="#b36e34" strokeWidth="2" strokeLinejoin="round" />
+              <text x={W - PAD.r - 2} y={PAD.t + 9} textAnchor="end" fontSize="9" fill="#b36e34" fontFamily="monospace">
                 {tmpHi.toFixed(0)}°C
               </text>
-              <text x={W - PAD.r - 2} y={H - PAD.b - 3} textAnchor="end" fontSize="9" fill="#ea580c" fontFamily="monospace">
+              <text x={W - PAD.r - 2} y={H - PAD.b - 3} textAnchor="end" fontSize="9" fill="#b36e34" fontFamily="monospace">
                 {tmpLo.toFixed(0)}°C
               </text>
             </>
@@ -437,7 +437,7 @@ export const LiveOscilloscope: React.FC<LiveOscilloscopeProps> = ({ machine }) =
       <div className="tactile-subcard mt-4 rounded-xl">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-1.5">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[var(--state-run)]" />
+            <span className="dot-pulse-run h-2 w-2 rounded-full bg-[var(--state-run)]" />
             <span className="text-[11px] font-semibold text-[var(--text-primary)]">Live Edge FSM Decision Trace</span>
           </div>
           <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)]">{trace.length} lines</span>

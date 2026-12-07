@@ -226,7 +226,7 @@ const BomTab: React.FC<{ liveDowntimeCostInr: number; simSec: number }> = ({ liv
 /* -------------------------------------------------------------------------- */
 
 const STAGES: { title: string; lines: string[]; color: string }[] = [
-  { title: 'Tri-Modal Sensors', lines: ['Stray EM flux', 'Vibro-acoustic + piezo', 'Optical tower lamp'], color: '#ea580c' },
+  { title: 'Tri-Modal Sensors', lines: ['Stray EM flux', 'Vibro-acoustic + piezo', 'Optical tower lamp'], color: '#b36e34' },
   { title: '30s Auto-Baseline', lines: ['Clip & Learn', 'Per-machine norms'], color: '#15803d' },
   { title: 'Inrush Inhibit + Debounce FSM', lines: ['2s inrush inhibit', 'Debounce commit'], color: '#d97706' },
   { title: 'Precursor & Cause Classifier', lines: ['Drift / kurtosis warn', 'Jam · Overload · Power'], color: '#dc2626' },
@@ -435,7 +435,7 @@ export const BomAndArchitectureModal: React.FC<BomAndArchitectureModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/35 p-3 backdrop-blur-xs"
+      className="frosted-backdrop fixed inset-0 z-50 flex items-center justify-center p-3"
       onClick={onClose}
       role="presentation"
     >

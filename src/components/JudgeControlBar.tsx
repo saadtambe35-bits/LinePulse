@@ -130,7 +130,7 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
 }) => {
   return (
     <header
-      className="sticky top-0 z-40 border-b border-white/85 bg-white/70 backdrop-blur-xl shadow-[0_6px_24px_-6px_rgba(15,23,42,0.08)]"
+      className="bronze-accent-bar sticky top-0 z-40 border-b border-white/85 bg-white/75 backdrop-blur-xl shadow-[0_6px_24px_-6px_rgba(15,23,42,0.08)]"
       aria-label="Judge control bar"
     >
       {/* Row 1: branding + Section F / Batch Sim actions */}
@@ -140,7 +140,7 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
             <rect x="2" y="8" width="24" height="14" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
             <circle cx="9" cy="15" r="2.6" fill="#15803d" />
             <path d="M14 15h3l1.5-3 2 6 1.5-3H24" fill="none" stroke="#1d4ed8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="9" y="4" width="10" height="4" rx="1" fill="#eceef2" stroke="#ea580c" strokeWidth="1.2" />
+            <rect x="9" y="4" width="10" height="4" rx="1" fill="#e9edf3" stroke="#b36e34" strokeWidth="1.2" />
           </svg>
           <div className="leading-tight">
             <div className="text-sm font-bold tracking-wide text-[var(--text-primary)]">LinePulse</div>
@@ -261,7 +261,7 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
 
         <div className="ml-auto flex items-center gap-2.5">
           <span className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--text-secondary)]">
-            <span className={`h-2 w-2 rounded-full ${isPaused ? 'bg-[var(--state-warn)]' : 'bg-[var(--state-run)]'}`} />
+            <span className={`h-2 w-2 rounded-full ${isPaused ? 'bg-[var(--state-warn)]' : 'bg-[var(--state-run)] dot-pulse-run'}`} />
             {isPaused ? 'Paused' : 'Live'}
           </span>
           <button

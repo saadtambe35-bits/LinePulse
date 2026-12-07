@@ -2,184 +2,360 @@
 
 :root {
   /* =========================================================
-     1. SURFACES & CANVAS (Warm Alabaster & Crisp Cards)
+     1. SURFACES & CANVAS (Alabaster Mist + Brushed Lab Depth)
      ========================================================= */
-  --bg-canvas: #f4f5f7;          /* Main page background */
-  --bg-surface: #ffffff;         /* Cards, machine housings, top header bar */
-  --bg-surface-muted: #eceef2;   /* Recessed wells, inactive pills, table headers */
-  --bg-grid-line: #e2e6ec;       /* Subtle shop-floor schematic grid lines */
+  --bg-canvas: #edf0f5;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #e9edf3;
+  --bg-grid-line: #dce2ec;
 
   /* =========================================================
      2. BORDERS & ELEVATION
      ========================================================= */
-  --border-subtle: #dde2ea;      /* Card dividers, inner rules */
-  --border-default: #cbd5e1;     /* Standard card & machine housing outlines */
-  --border-strong: #94a3b8;      /* Hover states & technical diagram strokes */
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-elevated: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --border-subtle: #dde2ea;
+  --border-default: #cbd5e1;
+  --border-strong: #94a3b8;
+  --shadow-card: 0 8px 28px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 18px 42px -12px rgba(15, 23, 42, 0.14);
 
   /* =========================================================
      3. TYPOGRAPHY (High-Contrast Graphite & Steel)
      ========================================================= */
-  --text-primary: #0f172a;       /* Headings, machine IDs (LATHE-01), KPIs */
-  --text-secondary: #475569;     /* Sensor sub-labels (EM, g, °C), subtitles */
-  --text-muted: #64748b;         /* Timestamps, axis ticks, helper text */
-  --text-inverse: #ffffff;       /* Text on dark slate, cobalt, or copper pills */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
 
   /* =========================================================
-     4. BRAND, NAVIGATION & INTERACTIVE CONTROLS
-     (Separates UI chrome from machine health states)
+     4. BRAND, BRUSHED BRONZE & CONTROLS
+     (Distinct from Amber warnings & Crimson faults)
      ========================================================= */
-  --brand-primary: #1e293b;      /* Deep Slate: active Scenario/Speed pills, header icon */
+  --brand-primary: #1e293b;
   --brand-primary-hover: #0f172a;
-  --accent-cobalt: #1d4ed8;      /* Deep Cobalt: "LinePulse Tri-Modal FSM" badge, links */
-  --accent-cobalt-soft: #eff6ff; /* Soft tint for active selection / info callouts */
+  --accent-cobalt: #1d4ed8;
+  --accent-cobalt-soft: #eff6ff;
   --accent-cobalt-border: #bfdbfe;
-  --cta-copper: #ea580c;         /* Signal Copper: "Run 7-Day Batch Sim" primary button */
-  --cta-copper-hover: #c2410c;
+
+  /* Upgraded from flat orange to anodized brushed bronze */
+  --bronze-dark: #7a461c;
+  --bronze-mid: #b36e34;
+  --bronze-light: #d99f66;
+  --bronze-sheen: linear-gradient(135deg, #7a461c 0%, #b36e34 48%, #d79c63 100%);
+  --cta-copper: #b36e34;
+  --cta-copper-hover: #8f5321;
 
   /* =========================================================
      5. SEMANTIC MACHINE STATES (Strictly Reserved for Health)
      ========================================================= */
-  /* Running / Healthy / Online Dot */
-  --state-run: #15803d;          /* Rich Forest Emerald (crisp on white) */
+  --state-run: #15803d;
   --state-run-bg: #f0fdf4;
   --state-run-border: #bbf7d0;
 
-  /* Warning / Overload / Starvation / Micro-Stop */
-  --state-warn: #d97706;         /* Industrial Amber */
+  --state-warn: #d97706;
   --state-warn-bg: #fffbeb;
   --state-warn-border: #fde68a;
 
-  /* Fault / Mechanical Jam / 440V Power Cut / Naive False Alarms */
-  --state-fault: #dc2626;        /* Signal Crimson */
+  --state-fault: #dc2626;
   --state-fault-bg: #fef2f2;
   --state-fault-border: #fecaca;
 
-  /* Planned Stop / Idle / Offline */
-  --state-planned: #64748b;      /* Neutral Slate Grey */
+  --state-planned: #64748b;
   --state-planned-bg: #f1f5f9;
   --state-planned-border: #cbd5e1;
 
   /* =========================================================
      6. SCHEMATIC & DIAGRAM TOKENS
      ========================================================= */
-  --diagram-stroke: #334155;     /* Conveyor belt, rollers, mechanical outlines */
-  --diagram-fill: #f8fafc;       /* Machine interior fill */
-  --puck-node-accent: #ea580c;   /* Pulse-Puck sensor housing & RF wave rings */
+  --diagram-stroke: #334155;
+  --diagram-fill: #f8fafc;
+  --puck-node-accent: #b36e34;
 }
 
 @layer base {
   html,
   body {
     min-height: 100%;
-    background-color: #eef1f5;
+    background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
-/* 1. Ambient backdrop so frosted glass has subtle depth to refract */
+/* =========================================================
+   1. AMBIENT SHOP-FLOOR CANVAS
+   Rich enough for frosted glass to refract smooth warm/cool light
+   ========================================================= */
 .shopfloor-canvas {
   position: relative;
-  background-color: #eef1f5;
+  background-color: #e9e2d8;
   background-image:
-    radial-gradient(circle at 14% 18%, rgba(234, 88, 12, 0.11), transparent 36%),
-    radial-gradient(circle at 86% 24%, rgba(15, 23, 42, 0.08), transparent 40%),
-    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    radial-gradient(ellipse 58% 48% at 88% 8%, rgba(179, 110, 52, 0.30), transparent 68%),
+    radial-gradient(ellipse 52% 46% at 12% 16%, rgba(143, 83, 33, 0.16), transparent 66%),
+    radial-gradient(ellipse 56% 48% at 22% 88%, rgba(217, 159, 102, 0.28), transparent 70%),
+    radial-gradient(ellipse 46% 40% at 82% 80%, rgba(179, 110, 52, 0.20), transparent 68%),
+    radial-gradient(ellipse 40% 34% at 50% 45%, rgba(29, 78, 216, 0.06), transparent 65%),
+    linear-gradient(135deg, #efe7dd 0%, #e7e4e1 46%, #e4d6c5 100%);
   background-attachment: fixed;
 }
 
-/* 2. Frosted glass card / machine panel */
+/* =========================================================
+   2. SMOOTH FROSTED GLASS SURFACES
+   ========================================================= */
 .frosted-card,
 .tactile-glass {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.74) 0%,
-    rgba(255, 255, 255, 0.54) 100%
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(252, 253, 255, 0.62) 55%,
+    rgba(248, 245, 241, 0.56) 100%
   );
-  backdrop-filter: blur(16px) saturate(145%);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
-    0 10px 28px -6px rgba(15, 23, 42, 0.09),
-    0 2px 6px -1px rgba(15, 23, 42, 0.04),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-    0 0 0 1px rgba(15, 23, 42, 0.08);
-  border-radius: 14px;
+    0 12px 32px -10px rgba(15, 23, 42, 0.10),
+    0 3px 8px -2px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 0 rgba(179, 110, 52, 0.06),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+  border-radius: 16px;
+  transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms ease;
+}
+
+.frosted-card:hover,
+.tactile-glass:hover {
+  box-shadow:
+    0 16px 38px -10px rgba(15, 23, 42, 0.13),
+    0 4px 10px -2px rgba(179, 110, 52, 0.07),
+    inset 0 1px 0 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(179, 110, 52, 0.16);
 }
 
 .tactile-subcard {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.68) 0%,
-    rgba(248, 250, 252, 0.52) 100%
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(248, 250, 252, 0.50) 100%
   );
-  backdrop-filter: blur(10px) saturate(135%);
-  -webkit-backdrop-filter: blur(10px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 4px 12px -4px rgba(15, 23, 42, 0.06),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
-    0 0 0 1px rgba(15, 23, 42, 0.07);
+    0 4px 14px -4px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.94),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+  border-radius: 12px;
+  transition: box-shadow 200ms ease, border-color 200ms ease, background 200ms ease;
 }
 
-/* 3. Frosted pill / control button */
+/* Recessed precision instrument well for the Digital Twin SVG */
+.twin-well {
+  background: linear-gradient(
+    180deg,
+    rgba(241, 245, 249, 0.78) 0%,
+    rgba(248, 250, 252, 0.62) 100%
+  );
+  border: 1px solid rgba(203, 213, 225, 0.7);
+  box-shadow:
+    inset 0 2px 10px rgba(15, 23, 42, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+  border-radius: 12px;
+}
+
+/* =========================================================
+   3. CONTROLS & BRUSHED BRONZE ACCENTS
+   ========================================================= */
 .frosted-pill {
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(10px) saturate(135%);
-  -webkit-backdrop-filter: blur(10px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
     0 2px 8px rgba(15, 23, 42, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
     0 0 0 1px rgba(15, 23, 42, 0.06);
   color: #1e293b;
+  transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .frosted-pill:hover {
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.90);
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(179, 110, 52, 0.25);
+  transform: translateY(-0.5px);
 }
 
 .frosted-pill.is-active {
-  background: rgba(15, 23, 42, 0.88);
-  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+  border-color: rgba(217, 159, 102, 0.40);
   color: #ffffff;
   box-shadow:
-    0 6px 16px rgba(15, 23, 42, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    0 6px 16px -3px rgba(15, 23, 42, 0.26),
+    0 0 12px -2px rgba(179, 110, 52, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .frosted-pill.is-active:hover {
-  background: rgba(15, 23, 42, 0.94);
+  background: linear-gradient(145deg, #273549 0%, #0f172a 100%);
 }
 
-.frosted-cta-copper {
-  background: linear-gradient(135deg, rgba(234, 88, 12, 0.94), rgba(194, 65, 12, 0.96));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+/* Brushed Bronze Hero Button (replaces flat signal orange) */
+.frosted-cta-copper,
+.btn-bronze {
+  position: relative;
+  overflow: hidden;
+  background: var(--bronze-sheen);
+  border: 1px solid rgba(255, 236, 214, 0.42);
   box-shadow:
-    0 8px 20px -4px rgba(234, 88, 12, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    0 10px 24px -6px rgba(143, 83, 33, 0.45),
+    0 2px 6px -1px rgba(122, 70, 28, 0.25),
+    inset 0 1px 0 rgba(255, 244, 230, 0.55);
   color: #ffffff;
+  text-shadow: 0 1px 1px rgba(74, 38, 12, 0.35);
+  transition: transform 180ms ease, box-shadow 220ms ease, filter 180ms ease;
 }
 
-.frosted-cta-copper:hover {
-  background: linear-gradient(135deg, rgba(234, 88, 12, 1), rgba(194, 65, 12, 1));
-}
-
-/* 4. Frosted modal / validation overlay */
-.frosted-modal {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(22px) saturate(155%);
-  -webkit-backdrop-filter: blur(22px) saturate(155%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+.frosted-cta-copper:hover,
+.btn-bronze:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
   box-shadow:
-    0 24px 54px -12px rgba(15, 23, 42, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 14px 28px -6px rgba(179, 110, 52, 0.55),
+    0 0 18px -2px rgba(217, 159, 102, 0.45),
+    inset 0 1px 0 rgba(255, 248, 240, 0.65);
+}
+
+.frosted-cta-copper:active,
+.btn-bronze:active {
+  transform: translateY(0);
+}
+
+/* Thin metallic bronze top hairline for sticky header or hero card */
+.bronze-accent-bar {
+  position: relative;
+}
+.bronze-accent-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #8f5321 18%,
+    #d99f66 50%,
+    #8f5321 82%,
+    transparent 100%
+  );
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Anodized bronze sensor badge (LinePulse Puck tag / Logo chip) */
+.puck-bronze-badge {
+  background: linear-gradient(135deg, rgba(179, 110, 52, 0.14), rgba(217, 159, 102, 0.22));
+  border: 1px solid rgba(179, 110, 52, 0.35);
+  color: #7a461c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 2px 8px -2px rgba(179, 110, 52, 0.22);
+}
+
+/* =========================================================
+   4. FUNCTIONAL STATE GLOWS (Hardware Telemetry Feedback)
+   ========================================================= */
+.glow-run {
+  border-color: rgba(21, 128, 61, 0.30) !important;
+  box-shadow:
+    0 8px 24px -8px rgba(21, 128, 61, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(21, 128, 61, 0.18) !important;
+}
+
+.glow-warn {
+  border-color: rgba(217, 119, 6, 0.45) !important;
+  box-shadow:
+    0 0 24px -4px rgba(217, 119, 6, 0.24),
+    inset 0 0 16px rgba(251, 191, 36, 0.08),
+    0 0 0 1px rgba(217, 119, 6, 0.32) !important;
+}
+
+.glow-fault {
+  border-color: rgba(220, 38, 38, 0.55) !important;
+  animation: faultHaloPulse 2.2s ease-in-out infinite;
+}
+
+/* Subtle live emerald pulse for online / running status dots */
+.dot-pulse-run {
+  box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.55);
+  animation: runDotPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Animated glowing connector for SVG cascade lines (LATHE-01 -> PRESS-02) */
+.glow-cascade-line {
+  filter: drop-shadow(0 0 5px rgba(217, 119, 6, 0.55));
+  stroke-dasharray: 6 6;
+  animation: cascadeFlow 1.2s linear infinite;
+}
+
+@keyframes faultHaloPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 18px -2px rgba(220, 38, 38, 0.22),
+      inset 0 0 14px rgba(220, 38, 38, 0.06),
+      0 0 0 1px rgba(220, 38, 38, 0.38);
+  }
+  50% {
+    box-shadow:
+      0 0 30px 0px rgba(220, 38, 38, 0.36),
+      inset 0 0 18px rgba(220, 38, 38, 0.10),
+      0 0 0 1px rgba(220, 38, 38, 0.58);
+  }
+}
+
+@keyframes runDotPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.50);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(21, 128, 61, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(21, 128, 61, 0);
+  }
+}
+
+@keyframes cascadeFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+/* =========================================================
+   5. MODAL & BACKDROP (7-Day Batch Sim Overlay)
+   ========================================================= */
+.frosted-backdrop {
+  background: rgba(15, 23, 42, 0.34);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+}
+
+.frosted-modal {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.90) 0%,
+    rgba(250, 248, 245, 0.84) 100%
+  );
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 28px 64px -14px rgba(15, 23, 42, 0.28),
+    0 0 0 1px rgba(179, 110, 52, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  border-radius: 18px;
 }
 
 .tabular {
