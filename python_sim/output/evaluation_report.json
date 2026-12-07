@@ -1,0 +1,366 @@
+{
+  "meta": {
+    "seed": 2027,
+    "machines": [
+      "LATHE-01",
+      "PRESS-02",
+      "CONVEYOR-03"
+    ],
+    "duration_s": 86400,
+    "resolution_s": 1,
+    "shifts": [
+      "SHIFT-A",
+      "SHIFT-B",
+      "SHIFT-C"
+    ],
+    "clock_start": "06:00:00"
+  },
+  "detection_accuracy_pct": 96.36,
+  "classification_accuracy_pct": 99.06,
+  "false_alarm_rate_pct": 1.85,
+  "detection": {
+    "true_positive_events": 106,
+    "missed_events": 2,
+    "false_alarm_events": 2,
+    "precision_pct": 98.15,
+    "recall_pct": 98.15,
+    "ground_truth_stop_events": 108,
+    "detected_stop_events": 108,
+    "false_alarms_per_machine_day": 0.67
+  },
+  "per_second_state_accuracy_pct": 99.866,
+  "per_second_downtime_detection_accuracy_pct": 99.931,
+  "confusion_matrix": {
+    "labels": [
+      "RUNNING",
+      "IDLE",
+      "PLANNED_STOP",
+      "POWER_LOSS",
+      "JAM",
+      "OVERLOAD",
+      "OPERATOR_STOP",
+      "STARVATION"
+    ],
+    "axes": "rows = ground truth, columns = detected (seconds)",
+    "matrix": {
+      "RUNNING": {
+        "RUNNING": 202541,
+        "IDLE": 0,
+        "PLANNED_STOP": 0,
+        "POWER_LOSS": 0,
+        "JAM": 0,
+        "OVERLOAD": 0,
+        "OPERATOR_STOP": 0,
+        "STARVATION": 0
+      },
+      "IDLE": {
+        "RUNNING": 0,
+        "IDLE": 2130,
+        "PLANNED_STOP": 0,
+        "POWER_LOSS": 0,
+        "JAM": 0,
+        "OVERLOAD": 0,
+        "OPERATOR_STOP": 131,
+        "STARVATION": 0
+      },
+      "PLANNED_STOP": {
+        "RUNNING": 0,
+        "IDLE": 0,
+        "PLANNED_STOP": 39374,
+        "POWER_LOSS": 0,
+        "JAM": 0,
+        "OVERLOAD": 0,
+        "OPERATOR_STOP": 0,
+        "STARVATION": 0
+      },
+      "POWER_LOSS": {
+        "RUNNING": 0,
+        "IDLE": 0,
+        "PLANNED_STOP": 0,
+        "POWER_LOSS": 2788,
+        "JAM": 0,
+        "OVERLOAD": 0,
+        "OPERATOR_STOP": 0,
+        "STARVATION": 0
+      },
+      "JAM": {
+        "RUNNING": 18,
+        "IDLE": 0,
+        "PLANNED_STOP": 0,
+        "POWER_LOSS": 0,
+        "JAM": 3966,
+        "OVERLOAD": 0,
+        "OPERATOR_STOP": 0,
+        "STARVATION": 0
+      },
+      "OVERLOAD": {
+        "RUNNING": 21,
+        "IDLE": 0,
+        "PLANNED_STOP": 0,
+        "POWER_LOSS": 0,
+        "JAM": 0,
+        "OVERLOAD": 816,
+        "OPERATOR_STOP": 0,
+        "STARVATION": 0
+      },
+      "OPERATOR_STOP": {
+        "RUNNING": 8,
+        "IDLE": 0,
+        "PLANNED_STOP": 0,
+        "POWER_LOSS": 0,
+        "JAM": 169,
+        "OVERLOAD": 0,
+        "OPERATOR_STOP": 2371,
+        "STARVATION": 0
+      },
+      "STARVATION": {
+        "RUNNING": 0,
+        "IDLE": 0,
+        "PLANNED_STOP": 0,
+        "POWER_LOSS": 0,
+        "JAM": 0,
+        "OVERLOAD": 0,
+        "OPERATOR_STOP": 0,
+        "STARVATION": 4867
+      }
+    }
+  },
+  "confusion_matrix_events": {
+    "axes": "rows = ground-truth stop events, columns = detected cause; MISSED = not detected; FALSE_ALARM row = detections with no real stop",
+    "matrix": {
+      "PLANNED_STOP": {
+        "PLANNED_STOP": 36
+      },
+      "POWER_LOSS": {
+        "POWER_LOSS": 7
+      },
+      "JAM": {
+        "JAM": 15
+      },
+      "OVERLOAD": {
+        "OVERLOAD": 9
+      },
+      "OPERATOR_STOP": {
+        "OPERATOR_STOP": 21,
+        "MISSED": 2,
+        "JAM": 1
+      },
+      "STARVATION": {
+        "STARVATION": 17
+      },
+      "FALSE_ALARM": {
+        "OPERATOR_STOP": 2
+      }
+    }
+  },
+  "per_machine": {
+    "LATHE-01": {
+      "availability_pct": 94.2,
+      "availability_pct_ground_truth": 94.25,
+      "mtbf_min": 55.13,
+      "mttr_min": 3.39,
+      "total_cost_inr": 3704.13,
+      "unplanned_downtime_min": 71.23,
+      "planned_stop_min": 211.03,
+      "unplanned_events": 21,
+      "failure_events": 21,
+      "cost_per_min_inr": 52.0
+    },
+    "PRESS-02": {
+      "availability_pct": 92.86,
+      "availability_pct_ground_truth": 92.94,
+      "mtbf_min": 62.5,
+      "mttr_min": 2.8,
+      "total_cost_inr": 8212.75,
+      "unplanned_downtime_min": 86.45,
+      "planned_stop_min": 228.53,
+      "unplanned_events": 24,
+      "failure_events": 18,
+      "cost_per_min_inr": 95.0
+    },
+    "CONVEYOR-03": {
+      "availability_pct": 92.31,
+      "availability_pct_ground_truth": 92.3,
+      "mtbf_min": 70.58,
+      "mttr_min": 3.06,
+      "total_cost_inr": 11294.0,
+      "unplanned_downtime_min": 94.12,
+      "planned_stop_min": 216.67,
+      "unplanned_events": 27,
+      "failure_events": 16,
+      "cost_per_min_inr": 120.0
+    }
+  },
+  "pareto": [
+    {
+      "cause": "STARVATION",
+      "lost_min": 81.12,
+      "events": 17,
+      "cost_inr": 8834.42,
+      "pct": 32.21,
+      "cumulative_pct": 32.21
+    },
+    {
+      "cause": "JAM",
+      "lost_min": 68.92,
+      "events": 16,
+      "cost_inr": 5361.98,
+      "pct": 27.37,
+      "cumulative_pct": 59.58
+    },
+    {
+      "cause": "POWER_LOSS",
+      "lost_min": 46.47,
+      "events": 7,
+      "cost_inr": 4183.8,
+      "pct": 18.45,
+      "cumulative_pct": 78.04
+    },
+    {
+      "cause": "OPERATOR_STOP",
+      "lost_min": 41.7,
+      "events": 23,
+      "cost_inr": 3623.28,
+      "pct": 16.56,
+      "cumulative_pct": 94.6
+    },
+    {
+      "cause": "OVERLOAD",
+      "lost_min": 13.6,
+      "events": 9,
+      "cost_inr": 1207.4,
+      "pct": 5.4,
+      "cumulative_pct": 100.0
+    }
+  ],
+  "pareto_by_root_cause": [
+    {
+      "cause": "LATHE-01:JAM",
+      "lost_min": 108.67,
+      "events": 18,
+      "cost_inr": 9571.15,
+      "pct": 43.16,
+      "cumulative_pct": 43.16
+    },
+    {
+      "cause": "PRESS-02:JAM",
+      "lost_min": 23.78,
+      "events": 11,
+      "cost_inr": 2515.25,
+      "pct": 9.45,
+      "cumulative_pct": 52.6
+    },
+    {
+      "cause": "CONVEYOR-03:JAM",
+      "lost_min": 17.58,
+      "events": 4,
+      "cost_inr": 2110.0,
+      "pct": 6.98,
+      "cumulative_pct": 59.58
+    },
+    {
+      "cause": "CONVEYOR-03:POWER_LOSS",
+      "lost_min": 16.55,
+      "events": 3,
+      "cost_inr": 1986.0,
+      "pct": 6.57,
+      "cumulative_pct": 66.16
+    },
+    {
+      "cause": "LATHE-01:OPERATOR_STOP",
+      "lost_min": 15.02,
+      "events": 10,
+      "cost_inr": 780.87,
+      "pct": 5.96,
+      "cumulative_pct": 72.12
+    },
+    {
+      "cause": "LATHE-01:POWER_LOSS",
+      "lost_min": 14.98,
+      "events": 2,
+      "cost_inr": 779.13,
+      "pct": 5.95,
+      "cumulative_pct": 78.07
+    },
+    {
+      "cause": "PRESS-02:POWER_LOSS",
+      "lost_min": 14.93,
+      "events": 2,
+      "cost_inr": 1418.67,
+      "pct": 5.93,
+      "cumulative_pct": 84.0
+    },
+    {
+      "cause": "PRESS-02:OPERATOR_STOP",
+      "lost_min": 14.38,
+      "events": 6,
+      "cost_inr": 1366.42,
+      "pct": 5.71,
+      "cumulative_pct": 89.71
+    },
+    {
+      "cause": "CONVEYOR-03:OPERATOR_STOP",
+      "lost_min": 12.3,
+      "events": 7,
+      "cost_inr": 1476.0,
+      "pct": 4.88,
+      "cumulative_pct": 94.6
+    },
+    {
+      "cause": "PRESS-02:OVERLOAD",
+      "lost_min": 7.6,
+      "events": 4,
+      "cost_inr": 722.0,
+      "pct": 3.02,
+      "cumulative_pct": 97.62
+    },
+    {
+      "cause": "LATHE-01:OVERLOAD",
+      "lost_min": 3.45,
+      "events": 3,
+      "cost_inr": 179.4,
+      "pct": 1.37,
+      "cumulative_pct": 98.99
+    },
+    {
+      "cause": "CONVEYOR-03:OVERLOAD",
+      "lost_min": 2.55,
+      "events": 2,
+      "cost_inr": 306.0,
+      "pct": 1.01,
+      "cumulative_pct": 100.0
+    }
+  ],
+  "startup_inrush": {
+    "inrush_events": 144,
+    "naive_single_threshold_false_alarms_total": 215,
+    "naive_single_threshold_false_alarms_from_inrush": 141,
+    "naive_threshold_crossings_total": 246,
+    "pulse_puck_inrush_false_alarms": 0,
+    "overload_samples_suppressed_by_inhibit": 288,
+    "inhibit_window_s": 3
+  },
+  "early_warning": {
+    "jams_total": 15,
+    "jams_with_precursor": 11,
+    "jams_warned_60s_ahead": 11,
+    "warning_recall_pct": 100.0,
+    "mean_lead_time_s": 4.3,
+    "warnings_total": 17,
+    "nearmiss_precursors_injected": 17,
+    "warnings_not_before_a_jam": 6
+  },
+  "economics": {
+    "hardware_cost_inr_3_nodes": 2595,
+    "unplanned_downtime_cost_inr_24h": 23210.88
+  },
+  "definitions": {
+    "detection_accuracy_pct": "event level: TP / (TP + missed + false alarms); a true stop is detected when the detected interval covers >= 50% of it",
+    "classification_accuracy_pct": "share of detected true stops given the correct cause",
+    "false_alarm_rate_pct": "false alarm events / all alerts raised",
+    "availability_pct": "(planned production time - unplanned downtime) / planned production time",
+    "mtbf_min / mttr_min": "uptime / failures and mean repair time over JAM, OVERLOAD, POWER_LOSS, OPERATOR_STOP (STARVATION is downtime but not a failure of that machine)",
+    "cost": "unplanned downtime minutes x illustrative INR/min per machine; planned stops cost 0",
+    "pareto": "unplanned causes only, sorted by lost minutes; pareto_by_root_cause rolls STARVATION into its upstream cause"
+  }
+}

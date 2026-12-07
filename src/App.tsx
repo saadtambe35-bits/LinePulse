@@ -1,0 +1,326 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  STATE_LABELS,
+  type BatchSimReport,
+  type FaultScenario,
+  type MachineId,
+  type MachineSnapshot,
+  type OperatorReasonCode,
+} from './types/contracts';
+import {
+  computeShiftKpis,
+  createInitialEngineState,
+  recalibrateMachine,
+  stepSimulation,
+  toggleWifi,
+  triggerDoubleTapReason,
+  triggerScenario,
+  type EngineState,
+} from './engine/classifierFsm';
+import { runSevenDayBatchSim } from './engine/batchSimRunner';
+import { JudgeControlBar } from './components/JudgeControlBar';
+import { FactoryCorridorCanvas, type TimelineSegment } from './components/FactoryCorridorCanvas';
+import { ShopFloorTwin } from './components/ShopFloorTwin';
+import { LiveOscilloscope } from './components/LiveOscilloscope';
+import { AnalyticsPareto } from './components/AnalyticsPareto';
+import { BomAndArchitectureModal } from './components/BomAndArchitectureModal';
+import { BatchSimModal } from './components/BatchSimModal';
+
+interface SimBundle {
+  engine: EngineState;
+  timeline: Record<MachineId, TimelineSegment[]>;
+  legacyFalseAlarms: number;
+  inrushSuppressedCount: number;
+}
+
+interface WebhookToast {
+  id: string;
+  title: string;
+  body: string;
+}
+
+function appendTimeline(
+  prevTimeline: Record<MachineId, TimelineSegment[]>,
+  machines: MachineSnapshot[],
+  prevSec: number,
+  nextSec: number,
+): Record<MachineId, TimelineSegment[]> {
+  const next: Record<MachineId, TimelineSegment[]> = {
+    'LATHE-01': [...prevTimeline['LATHE-01']],
+    'PRESS-02': [...prevTimeline['PRESS-02']],
+    'CONVEYOR-03': [...prevTimeline['CONVEYOR-03']],
+  };
+
+  for (const m of machines) {
+    const segs = next[m.id];
+    const last = segs[segs.length - 1];
+    if (last && last.state === m.detectedState) {
+      segs[segs.length - 1] = { ...last, endSec: nextSec };
+    } else {
+      segs.push({ state: m.detectedState, startSec: prevSec, endSec: nextSec });
+    }
+    if (segs.length > 240) segs.shift();
+  }
+  return next;
+}
+
+function advanceBundle(prev: SimBundle, steps: number): SimBundle {
+  let eng = prev.engine;
+  let tl = prev.timeline;
+  let legacyFA = prev.legacyFalseAlarms;
+  let suppressed = prev.inrushSuppressedCount;
+
+  for (let i = 0; i < steps; i++) {
+    const prevSec = eng.simSec;
+    const prevInrush = new Map(eng.machines.map((m) => [m.id, m.inrushInhibitActive]));
+    eng = stepSimulation(eng, 1);
+    tl = appendTimeline(tl, eng.machines, prevSec, eng.simSec);
+
+    for (const m of eng.machines) {
+      const wasInrush = prevInrush.get(m.id) ?? false;
+      if (!wasInrush && m.inrushInhibitActive) {
+        suppressed += 1;
+        legacyFA += 1;
+      } else if (
+        m.groundTruthState === 'RUNNING' &&
+        m.currentSample.emFluxNorm > m.baseline.runEmFlux * 1.35 &&
+        !m.inrushInhibitActive
+      ) {
+        legacyFA += 1;
+      }
+    }
+  }
+
+  return {
+    engine: eng,
+    timeline: tl,
+    legacyFalseAlarms: legacyFA,
+    inrushSuppressedCount: suppressed,
+  };
+}
+
+function createWarmedBundle(): SimBundle {
+  const initial = createInitialEngineState();
+  let bundle: SimBundle = {
+    engine: initial,
+    timeline: {
+      'LATHE-01': [{ state: 'RUNNING', startSec: 0, endSec: 0 }],
+      'PRESS-02': [{ state: 'RUNNING', startSec: 0, endSec: 0 }],
+      'CONVEYOR-03': [{ state: 'RUNNING', startSec: 0, endSec: 0 }],
+    },
+    legacyFalseAlarms: 0,
+    inrushSuppressedCount: 0,
+  };
+  bundle = advanceBundle(bundle, 24);
+  return bundle;
+}
+
+export function App(): React.ReactElement {
+  const [bundle, setBundle] = useState<SimBundle>(() => createWarmedBundle());
+  const [selectedMachineId, setSelectedMachineId] = useState<MachineId>('LATHE-01');
+  const [simSpeed, setSimSpeed] = useState<1 | 5 | 20>(1);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [isSystemModalOpen, setIsSystemModalOpen] = useState<boolean>(false);
+  const [isBatchModalOpen, setIsBatchModalOpen] = useState<boolean>(false);
+  const [batchReport, setBatchReport] = useState<BatchSimReport | null>(null);
+  const [batchSeed, setBatchSeed] = useState<number>(2027);
+  const [webhookToast, setWebhookToast] = useState<WebhookToast | null>(null);
+  const alertedEventsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (isPaused) return;
+    const intervalMs = simSpeed === 20 ? 150 : simSpeed === 5 ? 300 : 1000;
+    const stepsPerTick = simSpeed === 20 ? 3 : simSpeed === 5 ? 2 : 1;
+
+    const timer = window.setInterval(() => {
+      setBundle((prev) => advanceBundle(prev, stepsPerTick));
+    }, intervalMs);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused, simSpeed]);
+
+  const { engine } = bundle;
+  const kpis = useMemo(() => computeShiftKpis(engine), [engine]);
+
+  // Trigger simulated WhatsApp / ERP webhook alert when unexpected downtime exceeds 60 seconds
+  useEffect(() => {
+    for (const ev of engine.events) {
+      if (!ev.isPlanned && ev.durationSec >= 60 && !alertedEventsRef.current.has(ev.id)) {
+        alertedEventsRef.current.add(ev.id);
+        setWebhookToast({
+          id: ev.id,
+          title: `WhatsApp / ERP Webhook Dispatched (${ev.machineId})`,
+          body: `${STATE_LABELS[ev.cause]} exceeded 60s · Loss ₹${Math.round(ev.costInr)} · Notified Maintenance Lead`,
+        });
+        break;
+      }
+    }
+  }, [engine.events]);
+
+  useEffect(() => {
+    if (!webhookToast) return;
+    const t = window.setTimeout(() => setWebhookToast(null), 6500);
+    return () => window.clearTimeout(t);
+  }, [webhookToast]);
+
+  const selectedMachine = useMemo(
+    () => engine.machines.find((m) => m.id === selectedMachineId) ?? engine.machines[0],
+    [engine.machines, selectedMachineId],
+  );
+
+  const totalBufferedCount = useMemo(
+    () => engine.machines.reduce((sum, m) => sum + (m.bufferedEventCount ?? 0), 0),
+    [engine.machines],
+  );
+
+  const handleTriggerScenario = (scenario: FaultScenario) => {
+    // Give faults a 75s window so judges can observe >60s webhook triggers cleanly
+    const dur = scenario === 'NORMAL' ? 0 : 75;
+    setBundle((prev) => ({
+      ...prev,
+      engine: triggerScenario(prev.engine, scenario, selectedMachineId, dur),
+    }));
+  };
+
+  const handleDoubleTap = (id: MachineId, reason: OperatorReasonCode) => {
+    setBundle((prev) => ({
+      ...prev,
+      engine: triggerDoubleTapReason(prev.engine, id, reason),
+    }));
+  };
+
+  const handleRecalibrate = (id: MachineId) => {
+    setBundle((prev) => ({
+      ...prev,
+      engine: recalibrateMachine(prev.engine, id),
+    }));
+  };
+
+  const handleToggleWifi = () => {
+    setBundle((prev) => ({
+      ...prev,
+      engine: toggleWifi(prev.engine),
+    }));
+  };
+
+  const handleOpenBatchSim = () => {
+    const report = runSevenDayBatchSim(batchSeed);
+    setBatchReport(report);
+    setIsBatchModalOpen(true);
+  };
+
+  const handleRerunBatch = () => {
+    const nextSeed = batchSeed + 1;
+    setBatchSeed(nextSeed);
+    setBatchReport(runSevenDayBatchSim(nextSeed));
+  };
+
+  const handleReset = () => {
+    alertedEventsRef.current.clear();
+    setWebhookToast(null);
+    setBundle(createWarmedBundle());
+    setIsPaused(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+      <JudgeControlBar
+        activeScenario={engine.activeScenario}
+        simSpeed={simSpeed}
+        isPaused={isPaused}
+        wifiOnline={engine.wifiOnline}
+        bufferedCount={totalBufferedCount}
+        onTriggerScenario={handleTriggerScenario}
+        onChangeSpeed={setSimSpeed}
+        onTogglePause={() => setIsPaused((p) => !p)}
+        onToggleWifi={handleToggleWifi}
+        onOpenBatchSim={handleOpenBatchSim}
+        onOpenSystemModal={() => setIsSystemModalOpen(true)}
+        onReset={handleReset}
+      />
+
+      <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 py-6 sm:px-6">
+        <FactoryCorridorCanvas
+          machines={engine.machines}
+          selectedMachineId={selectedMachineId}
+          simSec={engine.simSec}
+          isPaused={isPaused}
+          timeline={bundle.timeline}
+          legacyFalseAlarms={bundle.legacyFalseAlarms}
+          inrushSuppressedCount={bundle.inrushSuppressedCount}
+          onSelectMachine={setSelectedMachineId}
+        />
+
+        <ShopFloorTwin
+          machines={engine.machines}
+          selectedMachineId={selectedMachineId}
+          onSelectMachine={setSelectedMachineId}
+          onDoubleTapPuck={handleDoubleTap}
+          onRecalibrate={handleRecalibrate}
+        />
+
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <div className="xl:col-span-6">
+            <LiveOscilloscope machine={selectedMachine} />
+          </div>
+          <div className="xl:col-span-6">
+            <AnalyticsPareto kpis={kpis} events={engine.events} simSec={engine.simSec} />
+          </div>
+        </div>
+      </main>
+
+      <footer className="border-t border-slate-800/80 bg-slate-950/90 px-6 py-3 text-xs text-slate-400">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+          <span>
+            OVERCLOCK 2027 · Domain 3 PS-04 · LinePulse Zero-Wire Machine Stethoscope Digital Twin
+          </span>
+          <span className="font-mono text-slate-500">
+            Edge-Only Tx · Stray EM Flux + Opt. SCT-013 CT · LittleFS Offline Buffering
+          </span>
+        </div>
+      </footer>
+
+      <BomAndArchitectureModal
+        isOpen={isSystemModalOpen}
+        liveDowntimeCostInr={kpis.totalCostInr}
+        simSec={engine.simSec}
+        onClose={() => setIsSystemModalOpen(false)}
+      />
+
+      <BatchSimModal
+        isOpen={isBatchModalOpen}
+        report={batchReport}
+        onRerun={handleRerunBatch}
+        onClose={() => setIsBatchModalOpen(false)}
+      />
+
+      {/* Simulated WhatsApp / ERP Webhook Toast (>60s unexpected downtime) */}
+      {webhookToast && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-emerald-500/60 bg-slate-900/95 p-3.5 shadow-2xl backdrop-blur"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
+                {webhookToast.title}
+              </div>
+              <p className="mt-1 text-xs text-slate-200">{webhookToast.body}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setWebhookToast(null)}
+              className="text-xs font-bold text-slate-400 hover:text-slate-200"
+              aria-label="Dismiss webhook notification"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
