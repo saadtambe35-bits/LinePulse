@@ -89,20 +89,20 @@ const SCENARIOS: { id: string; label: string; tone: Tone; icon: React.ReactNode 
 
 const TONE: Record<Tone, { idle: string; active: string }> = {
   emerald: {
-    idle: 'border-white/80 bg-white/55 text-[#0F2A2E] shadow-xs hover:border-teal-500/40 hover:bg-teal-50/70 hover:text-[#0D9488]',
-    active: 'border-teal-600/45 bg-gradient-to-r from-teal-500/20 to-emerald-500/15 text-[#0F2A2E] shadow-xs',
+    idle: 'frosted-pill hover:border-[var(--state-run-border)] hover:text-[var(--state-run)]',
+    active: 'frosted-pill is-active',
   },
   rose: {
-    idle: 'border-white/80 bg-white/55 text-[#0F2A2E] shadow-xs hover:border-rose-400/50 hover:bg-rose-50/70 hover:text-rose-700',
-    active: 'border-rose-500/45 bg-rose-500/15 text-rose-800 shadow-xs',
+    idle: 'frosted-pill hover:border-[var(--state-fault-border)] hover:text-[var(--state-fault)]',
+    active: 'frosted-pill is-active',
   },
   amber: {
-    idle: 'border-white/80 bg-white/55 text-[#0F2A2E] shadow-xs hover:border-amber-400/50 hover:bg-amber-50/70 hover:text-amber-800',
-    active: 'border-amber-500/45 bg-amber-500/15 text-amber-900 shadow-xs',
+    idle: 'frosted-pill hover:border-[var(--state-warn-border)] hover:text-[var(--state-warn)]',
+    active: 'frosted-pill is-active',
   },
   cyan: {
-    idle: 'border-white/80 bg-white/55 text-[#0F2A2E] shadow-xs hover:border-sky-400/50 hover:bg-sky-50/70 hover:text-[#0284C7]',
-    active: 'border-sky-600/45 bg-sky-500/15 text-[#0369A1] shadow-xs',
+    idle: 'frosted-pill hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
+    active: 'frosted-pill is-active',
   },
 };
 
@@ -112,7 +112,7 @@ const Icon: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </svg>
 );
 
-const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50';
+const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40';
 
 export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
   activeScenario,
@@ -130,21 +130,21 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
 }) => {
   return (
     <header
-      className="sticky top-0 z-40 border-b border-white/80 bg-white/60 backdrop-blur-md shadow-[0_4px_24px_-10px_rgba(15,42,46,0.08)]"
+      className="sticky top-0 z-40 border-b border-white/85 bg-white/70 backdrop-blur-xl shadow-[0_6px_24px_-6px_rgba(15,23,42,0.08)]"
       aria-label="Judge control bar"
     >
       {/* Row 1: branding + Section F / Batch Sim actions */}
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 pt-3 sm:px-6">
         <div className="flex items-center gap-2.5">
           <svg viewBox="0 0 28 28" className="h-7 w-7" aria-hidden>
-            <rect x="2" y="8" width="24" height="14" rx="4" fill="#ffffff" stroke="#0D9488" strokeWidth="1.6" />
-            <circle cx="9" cy="15" r="2.6" fill="#10B981" />
-            <path d="M14 15h3l1.5-3 2 6 1.5-3H24" fill="none" stroke="#0284C7" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="9" y="4" width="10" height="4" rx="1" fill="#E8F7F2" stroke="#0D9488" strokeWidth="1" />
+            <rect x="2" y="8" width="24" height="14" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
+            <circle cx="9" cy="15" r="2.6" fill="#15803d" />
+            <path d="M14 15h3l1.5-3 2 6 1.5-3H24" fill="none" stroke="#1d4ed8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="9" y="4" width="10" height="4" rx="1" fill="#eceef2" stroke="#ea580c" strokeWidth="1.2" />
           </svg>
           <div className="leading-tight">
-            <div className="text-sm font-bold tracking-wide text-[#0F2A2E]">LinePulse</div>
-            <div className="font-mono text-[11px] text-[#46666D]">
+            <div className="text-sm font-bold tracking-wide text-[var(--text-primary)]">LinePulse</div>
+            <div className="font-mono text-[11px] text-[var(--text-muted)]">
               D3-PS04 · Edge-Only Tx · Opt. SCT-013 CT
             </div>
           </div>
@@ -154,7 +154,7 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
           <button
             type="button"
             onClick={onOpenBatchSim}
-            className={`inline-flex items-center gap-1.5 rounded-lg border border-teal-600/30 bg-gradient-to-r from-[#0D9488]/15 to-[#0EA5E9]/15 px-3 py-1.5 text-xs font-semibold text-[#0F2A2E] transition hover:from-[#0D9488]/25 hover:to-[#0EA5E9]/25 active:scale-[0.99] ${focus}`}
+            className={`frosted-cta-copper inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition active:scale-[0.99] ${focus}`}
           >
             <Icon>
               <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -165,7 +165,7 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
           <button
             type="button"
             onClick={onOpenSystemModal}
-            className={`inline-flex items-center gap-1.5 rounded-lg border border-sky-600/25 bg-white/70 px-3 py-1.5 text-xs font-semibold text-[#0284C7] transition hover:bg-sky-50/90 active:scale-[0.99] ${focus}`}
+            className={`frosted-pill inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold !text-[var(--accent-cobalt)] transition active:scale-[0.99] ${focus}`}
           >
             <Icon>
               <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -180,7 +180,7 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
 
       {/* Row 2: scenarios */}
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-1.5 px-4 pt-2.5 sm:px-6" role="group" aria-label="Fault scenarios">
-        <span className="mr-1 text-[11px] font-semibold text-[#46666D]">Scenario</span>
+        <span className="mr-1 text-[11px] font-semibold text-[var(--text-secondary)]">Scenario</span>
         {SCENARIOS.map((s) => {
           const active = String(activeScenario) === s.id;
           return (
@@ -203,17 +203,15 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
       {/* Row 3: sim controls */}
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-3 pt-2.5 sm:px-6">
         <div className="flex items-center gap-1.5" role="group" aria-label="Simulation speed">
-          <span className="mr-1 text-[11px] font-semibold text-[#46666D]">Speed</span>
+          <span className="mr-1 text-[11px] font-semibold text-[var(--text-secondary)]">Speed</span>
           {([1, 5, 20] as const).map((sp) => (
             <button
               key={sp}
               type="button"
               aria-pressed={simSpeed === sp}
               onClick={() => onChangeSpeed(sp)}
-              className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums transition active:scale-[0.99] ${focus} ${
-                simSpeed === sp
-                  ? 'border-sky-600/40 bg-sky-500/15 text-[#0284C7]'
-                  : 'border-white/80 bg-white/55 text-[#46666D] hover:border-sky-500/35 hover:text-[#0F2A2E]'
+              className={`rounded-lg px-2.5 py-1 font-mono text-xs font-semibold tabular-nums transition active:scale-[0.99] ${focus} ${
+                simSpeed === sp ? 'frosted-pill is-active' : 'frosted-pill'
               }`}
             >
               {sp}x
@@ -224,10 +222,10 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
         <button
           type="button"
           onClick={onTogglePause}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium transition active:scale-[0.99] ${focus} ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition active:scale-[0.99] ${focus} ${
             isPaused
-              ? 'border-teal-600/40 bg-teal-500/15 text-[#0D9488]'
-              : 'border-white/80 bg-white/55 text-[#0F2A2E] hover:border-teal-500/35'
+              ? 'border border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] text-[var(--state-warn)]'
+              : 'frosted-pill'
           }`}
         >
           <Icon>{isPaused ? <path d="M6 4l14 8-14 8z" /> : <path d="M7 4h3v16H7zM14 4h3v16h-3z" />}</Icon>
@@ -240,8 +238,8 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
           aria-pressed={!wifiOnline}
           className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium tabular-nums transition active:scale-[0.99] ${focus} ${
             wifiOnline
-              ? 'border-sky-600/30 bg-sky-500/10 text-[#0284C7] hover:bg-sky-500/15'
-              : 'border-amber-500/45 bg-amber-500/15 text-amber-800'
+              ? 'border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)] hover:bg-blue-100/70'
+              : 'border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] text-[var(--state-warn)]'
           }`}
         >
           <svg viewBox="0 0 24 20" className="h-3.5 w-4" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -256,20 +254,20 @@ export const JudgeControlBar: React.FC<JudgeControlBarProps> = ({
 
         {/* Show buffered count whenever offline so the toggle label and state agree */}
         {!wifiOnline && (
-          <span className="font-mono text-[11px] font-medium text-amber-700">
+          <span className="font-mono text-[11px] font-medium text-[var(--state-warn)]">
             Offline · LittleFS buffering
           </span>
         )}
 
         <div className="ml-auto flex items-center gap-2.5">
-          <span className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#46666D]">
-            <span className={`h-2 w-2 rounded-full ${isPaused ? 'bg-amber-500' : 'bg-[#10B981]'}`} />
+          <span className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--text-secondary)]">
+            <span className={`h-2 w-2 rounded-full ${isPaused ? 'bg-[var(--state-warn)]' : 'bg-[var(--state-run)]'}`} />
             {isPaused ? 'Paused' : 'Live'}
           </span>
           <button
             type="button"
             onClick={onReset}
-            className={`inline-flex items-center gap-1.5 rounded-lg border border-white/80 bg-white/55 px-3 py-1 text-xs font-medium text-[#46666D] transition hover:border-rose-400/50 hover:text-rose-700 active:scale-[0.99] ${focus}`}
+            className={`frosted-pill inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition hover:border-[var(--state-fault-border)] hover:text-[var(--state-fault)] active:scale-[0.99] ${focus}`}
           >
             <Icon>
               <path d="M21 12a9 9 0 1 1-3-6.7" />

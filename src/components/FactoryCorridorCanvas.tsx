@@ -25,21 +25,21 @@ interface Workpiece {
 }
 
 const STATE_HEX: Record<MachineState, string> = {
-  RUNNING: '#0D9488',
-  IDLE: '#0284C7',
-  PLANNED_STOP: '#64748B',
-  POWER_LOSS: '#E11D48',
-  JAM: '#E11D48',
-  OVERLOAD: '#EA580C',
-  STARVATION: '#D97706',
-  OPERATOR_STOP: '#B45309',
+  RUNNING: '#15803d',
+  IDLE: '#64748b',
+  PLANNED_STOP: '#64748b',
+  POWER_LOSS: '#dc2626',
+  JAM: '#dc2626',
+  OVERLOAD: '#d97706',
+  STARVATION: '#d97706',
+  OPERATOR_STOP: '#d97706',
 };
 
 const TOWER_HEX: Record<string, string> = {
-  GREEN: '#10B981',
-  AMBER: '#F59E0B',
-  RED: '#EF4444',
-  OFF: '#CBD5E1',
+  GREEN: '#15803d',
+  AMBER: '#d97706',
+  RED: '#dc2626',
+  OFF: '#cbd5e1',
 };
 
 function fmtClock(sec: number): string {
@@ -187,7 +187,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   cy={cy + 6}
                   r={14 + 5 * emPulse}
                   fill="none"
-                  stroke={isFault ? '#E11D48' : '#0284C7'}
+                  stroke={isFault ? '#dc2626' : '#ea580c'}
                   strokeWidth="1.6"
                   strokeDasharray="4 3"
                 />
@@ -196,7 +196,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   cy={cy + 6}
                   r={22 + 7 * emPulse}
                   fill="none"
-                  stroke={isFault ? '#EA580C' : '#0D9488'}
+                  stroke={isFault ? '#d97706' : '#f97316'}
                   strokeWidth="1.2"
                   strokeDasharray="3 4"
                 />
@@ -209,13 +209,13 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                 <path
                   d={`M ${cx - 8} ${cy + 24} Q ${cx} ${cy + 30 + vibWave * 4} ${cx + 8} ${cy + 24}`}
                   fill="none"
-                  stroke={isFault ? '#D97706' : '#0D9488'}
+                  stroke={isFault ? '#d97706' : '#15803d'}
                   strokeWidth="1.6"
                 />
                 <path
                   d={`M ${cx - 14} ${cy + 29} Q ${cx} ${cy + 36 + vibWave * 5} ${cx + 14} ${cy + 29}`}
                   fill="none"
-                  stroke={isFault ? '#E11D48' : '#10B981'}
+                  stroke={isFault ? '#dc2626' : '#15803d'}
                   strokeWidth="1.2"
                 />
               </g>
@@ -244,18 +244,18 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
             height="20"
             rx="5"
             fill="#ffffff"
-            stroke={m.wifiOnline ? '#0284C7' : '#D97706'}
-            strokeWidth="1.6"
+            stroke={m.wifiOnline ? '#ea580c' : '#d97706'}
+            strokeWidth="1.7"
           />
           {/* Neodymium magnet base strip */}
-          <rect x="3" y="18" width="22" height="3" rx="1" fill="#64748B" />
+          <rect x="3" y="18" width="22" height="3" rx="1" fill="#334155" />
           {/* Live status LED */}
           <circle cx="8" cy="7" r="3" fill={STATE_HEX[st]} />
           {/* Battery / LittleFS indicator */}
-          <text x="14" y="9" fontSize="6.5" fontFamily="monospace" fill="#0F2A2E" fontWeight="700">
+          <text x="14" y="9" fontSize="6.5" fontFamily="monospace" fill="#0f172a" fontWeight="700">
             {m.wifiOnline ? 'WF' : 'FS'}
           </text>
-          <text x="4" y="16" fontSize="6" fontFamily="monospace" fill="#46666D">
+          <text x="4" y="16" fontSize="6" fontFamily="monospace" fill="#475569">
             {Math.round(m.batteryPct)}%
           </text>
           {/* Wi-Fi arcs or LittleFS flash badge */}
@@ -263,12 +263,12 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
             <path
               d="M 10 -4 Q 14 -8 18 -4 M 7 -7 Q 14 -13 21 -7"
               fill="none"
-              stroke="#0284C7"
+              stroke="#ea580c"
               strokeWidth="1.4"
-              opacity={0.45 + 0.55 * Math.abs(Math.sin(phase * 1.8))}
+              opacity={0.5 + 0.5 * Math.abs(Math.sin(phase * 1.8))}
             />
           ) : (
-            <rect x="20" y="-8" width="14" height="9" rx="2" fill="#F59E0B" />
+            <rect x="20" y="-8" width="14" height="9" rx="2" fill="#d97706" />
           )}
           {!m.wifiOnline && (
             <text x="27" y="-1.5" textAnchor="middle" fontSize="6" fontFamily="monospace" fill="#ffffff" fontWeight="800">
@@ -279,18 +279,18 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
 
         {/* Physical Tower Stack-Light */}
         <g transform={`translate(${cx + 31}, ${cy - 54})`}>
-          <line x1="5" y1="30" x2="5" y2="54" stroke="#64748B" strokeWidth="2.5" />
-          <rect x="0" y="0" width="10" height="30" rx="3" fill="#ffffff" stroke="#64748B" strokeWidth="1.2" />
-          <circle cx="5" cy="6" r="3" fill={s.towerColor === 'RED' ? '#EF4444' : '#E2E8F0'} />
-          <circle cx="5" cy="15" r="3" fill={s.towerColor === 'AMBER' ? '#F59E0B' : '#E2E8F0'} />
-          <circle cx="5" cy="24" r="3" fill={s.towerColor === 'GREEN' ? '#10B981' : '#E2E8F0'} />
+          <line x1="5" y1="30" x2="5" y2="54" stroke="#334155" strokeWidth="2.5" />
+          <rect x="0" y="0" width="10" height="30" rx="3" fill="#ffffff" stroke="#334155" strokeWidth="1.2" />
+          <circle cx="5" cy="6" r="3" fill={s.towerColor === 'RED' ? '#dc2626' : '#e2e6ec'} />
+          <circle cx="5" cy="15" r="3" fill={s.towerColor === 'AMBER' ? '#d97706' : '#e2e6ec'} />
+          <circle cx="5" cy="24" r="3" fill={s.towerColor === 'GREEN' ? '#15803d' : '#e2e6ec'} />
           {s.towerColor !== 'OFF' && (
             <circle
               cx="5"
               cy={s.towerColor === 'RED' ? 6 : s.towerColor === 'AMBER' ? 15 : 24}
               r="7"
               fill={towerHex}
-              opacity="0.25"
+              opacity="0.22"
             />
           )}
         </g>
@@ -309,17 +309,16 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
           height="42"
           rx="8"
           fill="#ffffff"
-          fillOpacity="0.92"
-          stroke={selected ? '#0284C7' : color}
+          stroke={selected ? '#1d4ed8' : color}
           strokeWidth={selected ? 2 : 1.2}
         />
-        <text x="10" y="16" fontSize="10" fontFamily="monospace" fontWeight="700" fill="#0F2A2E">
+        <text x="10" y="16" fontSize="10" fontFamily="monospace" fontWeight="700" fill="#0f172a">
           {m.id}
         </text>
         <text x="204" y="16" textAnchor="end" fontSize="8.5" fontFamily="monospace" fontWeight="700" fill={color}>
           {STATE_LABELS[st].toUpperCase()}
         </text>
-        <text x="10" y="32" fontSize="9" fontFamily="monospace" fill="#46666D">
+        <text x="10" y="32" fontSize="9" fontFamily="monospace" fill="#475569">
           EM {m.currentSample.emFluxNorm.toFixed(2)} · {m.currentSample.vibrationRmsG.toFixed(2)}g · {m.currentSample.frameTempC.toFixed(0)}°C
         </text>
       </g>
@@ -336,11 +335,11 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
       {/* Top Canvas Header */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#0D9488]" />
-          <h2 className="text-xs font-semibold tracking-wide text-[#0F2A2E]">
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--state-run)]" />
+          <h2 className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">
             Live Factory Floor Digital Twin — Zero-Wire Shop-Floor Simulation
           </h2>
-          <span className="rounded-md border border-sky-600/20 bg-white/75 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#0284C7]">
+          <span className="rounded-md border border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--accent-cobalt)]">
             T+{fmtClock(simSec)}
           </span>
         </div>
@@ -349,10 +348,10 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
           <button
             type="button"
             onClick={() => setXrayMode((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               xrayMode
-                ? 'border-sky-600/35 bg-sky-500/15 text-[#0284C7]'
-                : 'border-white/80 bg-white/60 text-[#46666D] hover:text-[#0F2A2E]'
+                ? 'border border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)]'
+                : 'frosted-pill'
             }`}
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
@@ -361,42 +360,42 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
             </svg>
             X-Ray Sensors: {xrayMode ? 'ON' : 'OFF'}
           </button>
-          <span className="text-[11px] text-[#46666D]">Click any machine to inspect waveforms</span>
+          <span className="text-[11px] text-[var(--text-muted)]">Click any machine to inspect waveforms</span>
         </div>
       </div>
 
       {/* Animated SVG Factory Corridor */}
-      <div className="overflow-hidden rounded-xl border border-white/80 bg-white/65 shadow-inner">
+      <div className="overflow-hidden rounded-xl border border-white/85 bg-white/55 shadow-inner backdrop-blur-sm">
         <svg viewBox="0 0 1000 295" className="h-auto w-full select-none" role="img" aria-label="Animated 3-machine factory line">
           <defs>
             <pattern id="grid-bg" width="24" height="24" patternUnits="userSpaceOnUse">
-              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(13, 148, 136, 0.08)" strokeWidth="1" />
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(15, 23, 42, 0.06)" strokeWidth="1" />
             </pattern>
             <linearGradient id="belt-grad" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0%" stopColor="#CBD5E1" />
-              <stop offset="100%" stopColor="#E2E8F0" />
+              <stop offset="0%" stopColor="#dde2ea" />
+              <stop offset="100%" stopColor="#eceef2" />
             </linearGradient>
           </defs>
 
-          <rect width="1000" height="295" fill="rgba(244, 251, 249, 0.72)" />
+          <rect width="1000" height="295" fill="rgba(248, 250, 252, 0.65)" />
           <rect width="1000" height="295" fill="url(#grid-bg)" />
 
           {/* Floor datum line */}
-          <line x1="20" y1="226" x2="980" y2="226" stroke="rgba(15, 42, 46, 0.14)" strokeWidth="2" />
+          <line x1="20" y1="226" x2="980" y2="226" stroke="#cbd5e1" strokeWidth="2" />
 
           {/* Conveyor Belt Track connecting LATHE-01 -> PRESS-02 -> CONVEYOR-03 -> Output */}
-          <rect x="150" y="182" width="795" height="14" rx="4" fill="url(#belt-grad)" stroke="#94A3B8" strokeWidth="1.2" />
+          <rect x="150" y="182" width="795" height="14" rx="4" fill="url(#belt-grad)" stroke="#334155" strokeWidth="1.2" />
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map((idx) => {
             const rx = 165 + idx * 54;
             return (
               <g key={idx} transform={`translate(${rx}, 189)`}>
-                <circle r="4.5" fill="#E2E8F0" stroke="#64748B" strokeWidth="1" />
+                <circle r="4.5" fill="#ffffff" stroke="#334155" strokeWidth="1" />
                 <line
                   x1="-3"
                   y1="0"
                   x2="3"
                   y2="0"
-                  stroke="#0F2A2E"
+                  stroke="#0f172a"
                   strokeWidth="1.2"
                   transform={`rotate(${rollerAngle})`}
                 />
@@ -410,14 +409,14 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
               <path
                 d="M 195 42 L 455 42"
                 fill="none"
-                stroke="#D97706"
+                stroke="#d97706"
                 strokeWidth="2"
                 strokeDasharray="6 4"
               >
                 <animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.9s" repeatCount="indefinite" />
               </path>
-              <rect x="255" y="22" width="166" height="20" rx="4" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.2" />
-              <text x="338" y="35.5" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#92400E">
+              <rect x="255" y="22" width="166" height="20" rx="4" fill="#fffbeb" stroke="#fde68a" strokeWidth="1.2" />
+              <text x="338" y="35.5" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#d97706">
                 CASCADE: {upstreamFault.id} → {starvationVictim.id}
               </text>
             </g>
@@ -430,8 +429,8 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                 width="16"
                 height="14"
                 rx="2"
-                fill={p.stamped ? '#0EA5E9' : '#94A3B8'}
-                stroke={p.stamped ? '#0284C7' : '#64748B'}
+                fill={p.stamped ? '#1d4ed8' : '#94a3b8'}
+                stroke={p.stamped ? '#1e293b' : '#475569'}
                 strokeWidth="1"
               />
               {p.stamped && <circle cx="8" cy="7" r="2.5" fill="#ffffff" />}
@@ -440,11 +439,11 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
 
           {/* Output Crate on far right */}
           <g transform="translate(936, 174)">
-            <rect width="46" height="52" rx="4" fill="#ffffff" stroke="#94A3B8" strokeWidth="1.5" />
-            <text x="23" y="28" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#46666D" fontWeight="700">
+            <rect width="46" height="52" rx="4" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
+            <text x="23" y="28" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#475569" fontWeight="700">
               OUT
             </text>
-            <text x="23" y="40" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#0D9488" fontWeight="700">
+            <text x="23" y="40" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#15803d" fontWeight="700">
               BIN
             </text>
           </g>
@@ -462,30 +461,29 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
               width="142"
               height="118"
               rx="8"
-              fill="#FFFFFF"
-              fillOpacity="0.92"
-              stroke={lathe.id === selectedMachineId ? '#0284C7' : STATE_HEX[latheSt]}
+              fill="#ffffff"
+              stroke={lathe.id === selectedMachineId ? '#1d4ed8' : STATE_HEX[latheSt]}
               strokeWidth={lathe.id === selectedMachineId ? 2.4 : 1.5}
             />
-            {/* Motor casing (glows orange on overload) */}
+            {/* Motor casing (glows amber on overload) */}
             <rect
               x="56"
               y="130"
               width="56"
               height="44"
               rx="6"
-              fill={latheSt === 'OVERLOAD' ? '#FFEDD5' : '#E8F7F2'}
-              stroke={latheSt === 'OVERLOAD' ? '#EA580C' : '#94A3B8'}
+              fill={latheSt === 'OVERLOAD' ? '#fffbeb' : '#eceef2'}
+              stroke={latheSt === 'OVERLOAD' ? '#d97706' : '#94a3b8'}
               strokeWidth="1.5"
             />
             {/* Rotating Lathe Chuck */}
             <g transform="translate(144, 152)">
-              <circle r="22" fill="#E5F2FC" stroke="#64748B" strokeWidth="2" />
+              <circle r="22" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
               <g transform={`rotate(${chuckAngle})`}>
-                <line x1="-18" y1="0" x2="18" y2="0" stroke="#0F2A2E" strokeWidth="3" />
-                <line x1="0" y1="-18" x2="0" y2="18" stroke="#0F2A2E" strokeWidth="3" />
+                <line x1="-18" y1="0" x2="18" y2="0" stroke="#0f172a" strokeWidth="3" />
+                <line x1="0" y1="-18" x2="0" y2="18" stroke="#0f172a" strokeWidth="3" />
               </g>
-              <circle r="7" fill={latheSt === 'JAM' ? '#E11D48' : '#94A3B8'} />
+              <circle r="7" fill={latheSt === 'JAM' ? '#dc2626' : '#94a3b8'} />
             </g>
             {/* Cutting sparks when RUNNING, Jam hazard sparks when JAM */}
             {(latheSt === 'RUNNING' || latheSt === 'JAM') && (
@@ -495,7 +493,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   y1="148"
                   x2={170 + (phase % 3) * 2}
                   y2="136"
-                  stroke={latheSt === 'JAM' ? '#E11D48' : '#D97706'}
+                  stroke={latheSt === 'JAM' ? '#dc2626' : '#d97706'}
                   strokeWidth="1.8"
                 />
                 <line
@@ -503,7 +501,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   y1="154"
                   x2="174"
                   y2="162"
-                  stroke={latheSt === 'JAM' ? '#EF4444' : '#F59E0B'}
+                  stroke={latheSt === 'JAM' ? '#dc2626' : '#ea580c'}
                   strokeWidth="1.5"
                 />
               </g>
@@ -524,9 +522,8 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
               width="138"
               height="134"
               rx="8"
-              fill="#FFFFFF"
-              fillOpacity="0.92"
-              stroke={press.id === selectedMachineId ? '#0284C7' : STATE_HEX[pressSt]}
+              fill="#ffffff"
+              stroke={press.id === selectedMachineId ? '#1d4ed8' : STATE_HEX[pressSt]}
               strokeWidth={press.id === selectedMachineId ? 2.4 : 1.5}
             />
             {/* Hydraulic Cylinder Top */}
@@ -536,17 +533,17 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
               width="62"
               height="34"
               rx="4"
-              fill={pressSt === 'OVERLOAD' ? '#FFEDD5' : '#E8F7F2'}
-              stroke={pressSt === 'OVERLOAD' ? '#EA580C' : '#94A3B8'}
+              fill={pressSt === 'OVERLOAD' ? '#fffbeb' : '#eceef2'}
+              stroke={pressSt === 'OVERLOAD' ? '#d97706' : '#94a3b8'}
               strokeWidth="1.5"
             />
             {/* Moving Ram + Die */}
             <g transform={`translate(453, ${132 + pressRamY})`}>
-              <rect x="14" y="0" width="12" height="22" fill="#64748B" />
-              <rect x="0" y="20" width="40" height="12" rx="2" fill={pressSt === 'JAM' ? '#E11D48' : '#0284C7'} />
+              <rect x="14" y="0" width="12" height="22" fill="#475569" />
+              <rect x="0" y="20" width="40" height="12" rx="2" fill={pressSt === 'JAM' ? '#dc2626' : '#1d4ed8'} />
             </g>
             {/* Press Anvil */}
-            <rect x="444" y="180" width="58" height="16" rx="2" fill="#CBD5E1" stroke="#64748B" strokeWidth="1" />
+            <rect x="444" y="180" width="58" height="16" rx="2" fill="#cbd5e1" stroke="#334155" strokeWidth="1" />
             {renderPuckAndXray(press, 456, 118)}
             {renderMachineBadge(press, 366, 240)}
           </g>
@@ -563,14 +560,13 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
               width="146"
               height="110"
               rx="8"
-              fill="#FFFFFF"
-              fillOpacity="0.92"
-              stroke={conv.id === selectedMachineId ? '#0284C7' : STATE_HEX[convSt]}
+              fill="#ffffff"
+              stroke={conv.id === selectedMachineId ? '#1d4ed8' : STATE_HEX[convSt]}
               strokeWidth={conv.id === selectedMachineId ? 2.4 : 1.5}
             />
             {/* Packaging Arch + Drive Motor */}
-            <rect x="730" y="128" width="118" height="44" rx="6" fill="#E5F2FC" stroke="#94A3B8" strokeWidth="1.4" />
-            <text x="789" y="154" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#0F2A2E">
+            <rect x="730" y="128" width="118" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4" />
+            <text x="789" y="154" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#0f172a">
               PACKAGING SEALER
             </text>
             <rect
@@ -579,8 +575,8 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
               width="44"
               height="26"
               rx="4"
-              fill={convSt === 'OVERLOAD' ? '#FFEDD5' : '#E8F7F2'}
-              stroke={convSt === 'OVERLOAD' ? '#EA580C' : '#94A3B8'}
+              fill={convSt === 'OVERLOAD' ? '#fffbeb' : '#eceef2'}
+              stroke={convSt === 'OVERLOAD' ? '#d97706' : '#94a3b8'}
               strokeWidth="1.4"
             />
             {renderPuckAndXray(conv, 756, 134)}
@@ -591,12 +587,12 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
 
       {/* Legacy Sensor vs. LinePulse Duel Strip */}
       <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2">
-        <div className="flex items-center justify-between rounded-xl border border-rose-400/30 bg-rose-50/70 px-3.5 py-2.5">
+        <div className="flex items-center justify-between rounded-xl border border-[var(--state-fault-border)] bg-[var(--state-fault-bg)] px-3.5 py-2.5">
           <div>
-            <div className="text-[11px] font-semibold text-rose-800">
+            <div className="text-[11px] font-semibold text-[var(--state-fault)]">
               Legacy Single-CT Threshold (Naive)
             </div>
-            <div className="mt-0.5 text-xs text-[#46666D]">
+            <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
               {anyInrush
                 ? 'Tripping FALSE OVERLOAD on motor start-up inrush!'
                 : starvationVictim
@@ -604,17 +600,17 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   : 'No 2s inrush inhibit — treats every start spike as fault'}
             </div>
           </div>
-          <span className="shrink-0 rounded-md border border-rose-400/35 bg-white/80 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-rose-700">
+          <span className="shrink-0 rounded-md border border-[var(--state-fault-border)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[var(--state-fault)]">
             False Alarms: {legacyFalseAlarms}
           </span>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-teal-500/25 bg-teal-50/70 px-3.5 py-2.5">
+        <div className="flex items-center justify-between rounded-xl border border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] px-3.5 py-2.5">
           <div>
-            <div className="text-[11px] font-semibold text-[#0D9488]">
+            <div className="text-[11px] font-semibold text-[var(--accent-cobalt)]">
               LinePulse Tri-Modal FSM (Ours)
             </div>
-            <div className="mt-0.5 text-xs text-[#46666D]">
+            <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
               {anyInrush
                 ? 'Start-up inrush inhibited cleanly (2s gate active)'
                 : starvationVictim && upstreamFault
@@ -622,7 +618,7 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   : 'EM + Vibro-Acoustic + Optical Lamp fused with 3s debounce'}
             </div>
           </div>
-          <span className="shrink-0 rounded-md border border-teal-500/30 bg-white/80 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[#0D9488]">
+          <span className="shrink-0 rounded-md border border-[var(--accent-cobalt-border)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[var(--accent-cobalt)]">
             Inrush Blocked: {inrushSuppressedCount} · 0 False
           </span>
         </div>
@@ -631,24 +627,21 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
       {/* Shift Timeline Gantt Ribbon */}
       <div className="tactile-subcard mt-3 rounded-xl p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold text-[#0F2A2E]">
+          <span className="text-[11px] font-semibold text-[var(--text-primary)]">
             Shift State Timeline Ribbon (Live Dispatch Bar)
           </span>
-          <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#46666D]">
+          <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[var(--text-secondary)]">
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-[#0D9488]" /> Run
+              <span className="h-2 w-2 rounded-sm bg-[var(--state-run)]" /> Run
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-[#E11D48]" /> Jam/Power
+              <span className="h-2 w-2 rounded-sm bg-[var(--state-fault)]" /> Jam/Power
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-[#EA580C]" /> Overload
+              <span className="h-2 w-2 rounded-sm bg-[var(--state-warn)]" /> Overload/Starve
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-[#D97706]" /> Starve/Op
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-slate-500" /> Planned
+              <span className="h-2 w-2 rounded-sm bg-[var(--state-planned)]" /> Idle/Planned
             </span>
           </div>
         </div>
@@ -662,12 +655,12 @@ export const FactoryCorridorCanvas: React.FC<FactoryCorridorCanvasProps> = ({
                   type="button"
                   onClick={() => onSelectMachine(m.id)}
                   className={`w-24 shrink-0 text-left font-mono text-[11px] font-semibold transition ${
-                    m.id === selectedMachineId ? 'text-[#0284C7]' : 'text-[#46666D] hover:text-[#0F2A2E]'
+                    m.id === selectedMachineId ? 'text-[var(--accent-cobalt)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {m.id}
                 </button>
-                <div className="relative flex h-3.5 flex-1 overflow-hidden rounded bg-teal-950/10">
+                <div className="relative flex h-3.5 flex-1 overflow-hidden rounded bg-[var(--bg-surface-muted)]">
                   {segs.map((seg, idx) => {
                     const widthPct = Math.max(0.4, ((seg.endSec - seg.startSec) / maxTimelineWindow) * 100);
                     return (

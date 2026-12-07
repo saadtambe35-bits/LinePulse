@@ -207,19 +207,19 @@ const Card: React.FC<{ title: string; accent: string; children: React.ReactNode;
   foot,
 }) => (
   <div className="tactile-subcard relative overflow-hidden rounded-xl p-3">
-    <div className="absolute inset-x-0 top-0 h-0.5 opacity-90" style={{ backgroundColor: accent }} />
-    <div className="text-[11px] font-medium text-[#46666D]">{title}</div>
-    <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#0F2A2E]">{children}</div>
+    <div className="absolute inset-x-0 top-0 h-0.5 opacity-95" style={{ backgroundColor: accent }} />
+    <div className="text-[11px] font-medium text-[var(--text-secondary)]">{title}</div>
+    <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--text-primary)]">{children}</div>
     {foot && <div className="mt-1.5">{foot}</div>}
   </div>
 );
 
 const Unit: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="ml-1 text-xs font-medium text-[#46666D]">{children}</span>
+  <span className="ml-1 text-xs font-medium text-[var(--text-muted)]">{children}</span>
 );
 
 const Meter: React.FC<{ value: number; color: string }> = ({ value, color }) => (
-  <div className="h-1.5 overflow-hidden rounded-full bg-teal-900/10">
+  <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
     <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.max(0, Math.min(100, value))}%`, backgroundColor: color }} />
   </div>
 );
@@ -251,34 +251,34 @@ const ParetoChart: React.FC<{ rows: ParetoRow[] }> = ({ rows }) => {
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${PW} ${PH}`} className="h-auto w-full rounded-lg border border-teal-900/10 bg-white/70" role="img" aria-label="Downtime Pareto chart">
+      <svg viewBox={`0 0 ${PW} ${PH}`} className="h-auto w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]" role="img" aria-label="Downtime Pareto chart">
         {/* grid + left axis (minutes) */}
         {[0, 0.25, 0.5, 0.75, 1].map((t) => {
           const y = M.t + ih - t * ih;
           return (
             <g key={t}>
-              <line x1={M.l} x2={PW - M.r} y1={y} y2={y} stroke="rgba(15, 42, 46, 0.08)" />
-              <text x={M.l - 6} y={y + 3} textAnchor="end" fontSize="10" fill="#46666D" fontFamily="monospace">
+              <line x1={M.l} x2={PW - M.r} y1={y} y2={y} stroke="#e2e6ec" />
+              <text x={M.l - 6} y={y + 3} textAnchor="end" fontSize="10" fill="#64748b" fontFamily="monospace">
                 {(t * yMax).toFixed(0)}
               </text>
-              <text x={PW - M.r + 6} y={y + 3} fontSize="10" fill="#46666D" fontFamily="monospace">
+              <text x={PW - M.r + 6} y={y + 3} fontSize="10" fill="#64748b" fontFamily="monospace">
                 {Math.round(t * 100)}%
               </text>
             </g>
           );
         })}
-        <text x={12} y={M.t + ih / 2} fontSize="10" fill="#46666D" transform={`rotate(-90 12 ${M.t + ih / 2})`} textAnchor="middle">
+        <text x={12} y={M.t + ih / 2} fontSize="10" fill="#64748b" transform={`rotate(-90 12 ${M.t + ih / 2})`} textAnchor="middle">
           Downtime (min)
         </text>
 
         {/* 80% line */}
-        <line x1={M.l} x2={PW - M.r} y1={y80} y2={y80} stroke="#D97706" strokeWidth="1.5" strokeDasharray="6 4" />
-        <text x={M.l + 4} y={y80 - 4} fontSize="10" fill="#B45309" fontFamily="monospace">
+        <line x1={M.l} x2={PW - M.r} y1={y80} y2={y80} stroke="#d97706" strokeWidth="1.5" strokeDasharray="6 4" />
+        <text x={M.l + 4} y={y80 - 4} fontSize="10" fill="#d97706" fontFamily="monospace">
           80% threshold
         </text>
 
         {rows.length === 0 && (
-          <text x={PW / 2} y={PH / 2} textAnchor="middle" fontSize="12" fill="#46666D" fontFamily="monospace">
+          <text x={PW / 2} y={PH / 2} textAnchor="middle" fontSize="12" fill="#64748b" fontFamily="monospace">
             NO STOPPAGES RECORDED
           </text>
         )}
@@ -296,19 +296,19 @@ const ParetoChart: React.FC<{ rows: ParetoRow[] }> = ({ rows }) => {
                 width={bw}
                 height={M.t + ih - y}
                 rx="3"
-                fill={vital ? '#E11D48' : '#94A3B8'}
+                fill={vital ? '#dc2626' : '#94a3b8'}
                 opacity={hover === null || hover === i ? 0.88 : 0.45}
               />
-              <text x={cx(i)} y={y - 4} textAnchor="middle" fontSize="10" fill="#0F2A2E" fontFamily="monospace">
+              <text x={cx(i)} y={y - 4} textAnchor="middle" fontSize="10" fill="#0f172a" fontFamily="monospace">
                 {r.totalMin.toFixed(1)}
               </text>
-              <text x={cx(i)} y={PH - M.b + 14} textAnchor="middle" fontSize="10" fill="#0F2A2E" fontWeight="600">
+              <text x={cx(i)} y={PH - M.b + 14} textAnchor="middle" fontSize="10" fill="#0f172a" fontWeight="600">
                 {stateLabel(r.cause).length > 13 ? `${stateLabel(r.cause).slice(0, 12)}…` : stateLabel(r.cause)}
               </text>
-              <text x={cx(i)} y={PH - M.b + 27} textAnchor="middle" fontSize="9" fill="#B45309" fontFamily="monospace">
+              <text x={cx(i)} y={PH - M.b + 27} textAnchor="middle" fontSize="9" fill="#d97706" fontFamily="monospace">
                 {inr(r.costInr)}
               </text>
-              <text x={cx(i)} y={PH - M.b + 39} textAnchor="middle" fontSize="9" fill="#46666D" fontFamily="monospace">
+              <text x={cx(i)} y={PH - M.b + 39} textAnchor="middle" fontSize="9" fill="#64748b" fontFamily="monospace">
                 ×{r.count}
               </text>
             </g>
@@ -318,11 +318,11 @@ const ParetoChart: React.FC<{ rows: ParetoRow[] }> = ({ rows }) => {
         {/* cumulative curve */}
         {rows.length > 0 && (
           <>
-            <path d={curve} fill="none" stroke="#0284C7" strokeWidth="2" strokeLinejoin="round" />
+            <path d={curve} fill="none" stroke="#1d4ed8" strokeWidth="2" strokeLinejoin="round" />
             {rows.map((r, i) => (
               <g key={`pt${r.cause}`}>
-                <circle cx={cx(i)} cy={yPct(r.cumulativePct)} r="3.5" fill="#0284C7" stroke="#ffffff" strokeWidth="1.5" />
-                <text x={cx(i)} y={yPct(r.cumulativePct) - 8} textAnchor="middle" fontSize="9" fontWeight="700" fill="#0369A1" fontFamily="monospace">
+                <circle cx={cx(i)} cy={yPct(r.cumulativePct)} r="3.5" fill="#1d4ed8" stroke="#ffffff" strokeWidth="1.5" />
+                <text x={cx(i)} y={yPct(r.cumulativePct) - 8} textAnchor="middle" fontSize="9" fontWeight="700" fill="#1d4ed8" fontFamily="monospace">
                   {r.cumulativePct.toFixed(0)}%
                 </text>
               </g>
@@ -332,11 +332,11 @@ const ParetoChart: React.FC<{ rows: ParetoRow[] }> = ({ rows }) => {
       </svg>
 
       {hovered && (
-        <div className="pointer-events-none absolute right-2 top-2 rounded-lg border border-white/85 bg-white/95 px-2.5 py-1.5 font-mono text-[11px] tabular-nums text-[#0F2A2E] shadow-md backdrop-blur-sm">
-          <div className="font-bold text-[#0F2A2E]">{stateLabel(hovered.cause)}</div>
-          <div className="text-[#46666D]">{hovered.totalMin.toFixed(1)} min · ×{hovered.count}</div>
-          <div className="text-amber-700">{inr(hovered.costInr)}</div>
-          <div className="text-[#0284C7]">cum. {hovered.cumulativePct.toFixed(1)}%</div>
+        <div className="pointer-events-none absolute right-2 top-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px] tabular-nums text-[var(--text-primary)] shadow-[var(--shadow-elevated)]">
+          <div className="font-bold text-[var(--text-primary)]">{stateLabel(hovered.cause)}</div>
+          <div className="text-[var(--text-secondary)]">{hovered.totalMin.toFixed(1)} min · ×{hovered.count}</div>
+          <div className="text-[var(--state-warn)]">{inr(hovered.costInr)}</div>
+          <div className="text-[var(--accent-cobalt)]">cum. {hovered.cumulativePct.toFixed(1)}%</div>
         </div>
       )}
     </div>
@@ -357,7 +357,7 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
     return [...base].sort((a, b) => b.totalMin - a.totalMin);
   }, [k.pareto, ev]);
 
-  const availColor = k.availability >= 85 ? '#0D9488' : k.availability >= 65 ? '#D97706' : '#E11D48';
+  const availColor = k.availability >= 85 ? '#15803d' : k.availability >= 65 ? '#d97706' : '#dc2626';
   const [flash, setFlash] = React.useState(false);
   const [showPdfReport, setShowPdfReport] = React.useState(false);
   const prevCost = React.useRef(k.cost);
@@ -372,23 +372,23 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
   }, [k.cost]);
 
   return (
-    <section className="tactile-glass rounded-2xl p-4 text-[#0F2A2E] md:p-5" aria-label="Shift analytics">
+    <section className="tactile-glass rounded-2xl p-4 text-[var(--text-primary)] md:p-5" aria-label="Shift analytics">
       {/* header */}
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#0D9488]" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="12" width="4" height="9" />
             <rect x="10" y="6" width="4" height="15" />
             <rect x="17" y="15" width="4" height="6" />
           </svg>
-          <h2 className="text-xs font-semibold tracking-wide text-[#0F2A2E]">Shift Analytics</h2>
-          <span className="font-mono text-[11px] tabular-nums text-[#46666D]">Sim {clock(simSec)}</span>
+          <h2 className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">Shift Analytics</h2>
+          <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">Sim {clock(simSec)}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowPdfReport(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-600/30 bg-teal-500/10 px-3 py-1.5 text-xs font-semibold text-[#0D9488] transition hover:bg-teal-500/20 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
+            className="frosted-pill inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40"
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -401,7 +401,7 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
           <button
             type="button"
             onClick={() => downloadCsv(buildCsv(k, sorted, simSec))}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-600/25 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-[#0284C7] transition hover:bg-sky-500/20 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-cobalt)] transition hover:bg-blue-100/70 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40"
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 3v12" />
@@ -421,9 +421,9 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
         </Card>
         <Card
           title="MTBF"
-          accent="#0284C7"
+          accent="#1d4ed8"
           foot={
-            <span className="font-mono text-[10px] text-[#46666D]">
+            <span className="font-mono text-[10px] text-[var(--text-muted)]">
               {k.failureCount === 0 ? '0 faults · Starvation excluded' : `${k.failureCount} primary failure${k.failureCount > 1 ? 's' : ''}`}
             </span>
           }
@@ -431,30 +431,30 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
           {k.failureCount === 0 ? `> ${fixed(k.mtbf)}` : fixed(k.mtbf)}
           <Unit>min</Unit>
         </Card>
-        <Card title="MTTR" accent="#D97706">
+        <Card title="MTTR" accent="#d97706">
           {k.failureCount === 0 ? '—' : fixed(k.mttr)}
           {k.failureCount > 0 && <Unit>min</Unit>}
         </Card>
         <Card
           title="Cost of Downtime · Live"
-          accent="#E11D48"
+          accent="#dc2626"
           foot={
-            <span className="flex items-center gap-1.5 text-[11px] text-[#46666D]">
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+            <span className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--state-fault)]" />
               Live
             </span>
           }
         >
-          <span className={`transition-colors duration-300 ${flash ? 'text-rose-700' : 'text-[#0F2A2E]'}`}>{inr(k.cost)}</span>
+          <span className={`transition-colors duration-300 ${flash ? 'text-[var(--state-fault)]' : 'text-[var(--text-primary)]'}`}>{inr(k.cost)}</span>
         </Card>
         <Card
           title="Detection Acc."
-          accent="#0D9488"
+          accent="#15803d"
           foot={
             k.detection === null ? (
-              <span className="font-mono text-[10px] text-[#46666D]">Awaiting 1st stop</span>
+              <span className="font-mono text-[10px] text-[var(--text-muted)]">Awaiting 1st stop</span>
             ) : (
-              <Meter value={k.detection} color="#0D9488" />
+              <Meter value={k.detection} color="#15803d" />
             )
           }
         >
@@ -463,19 +463,19 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
         </Card>
         <Card
           title="Cause Class. Acc."
-          accent="#7C3AED"
+          accent="#1e293b"
           foot={
             <div className="flex items-center justify-between gap-2">
               <div className="flex-1">
                 {k.cause === null ? (
-                  <span className="font-mono text-[10px] text-[#46666D]">Awaiting 1st stop</span>
+                  <span className="font-mono text-[10px] text-[var(--text-muted)]">Awaiting 1st stop</span>
                 ) : (
-                  <Meter value={k.cause} color="#7C3AED" />
+                  <Meter value={k.cause} color="#1e293b" />
                 )}
               </div>
               <span
                 className={`whitespace-nowrap rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
-                  k.falseAlarms > 0 ? 'border-amber-500/35 bg-amber-500/12 text-amber-800' : 'border-teal-500/30 bg-teal-500/12 text-[#0D9488]'
+                  k.falseAlarms > 0 ? 'border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] text-[var(--state-warn)]' : 'border-[var(--state-run-border)] bg-[var(--state-run-bg)] text-[var(--state-run)]'
                 }`}
               >
                 False: {k.falseAlarms}
@@ -491,19 +491,19 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
       {/* Pareto */}
       <div className="tactile-subcard mt-4 rounded-xl p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold text-[#0F2A2E]">Downtime Pareto</h3>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-[#46666D]">
+          <h3 className="text-xs font-semibold text-[var(--text-primary)]">Downtime Pareto</h3>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-[var(--text-muted)]">
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-[#E11D48]" /> vital few (≤80%)
+              <span className="h-2 w-2 rounded-sm bg-[var(--state-fault)]" /> vital few (≤80%)
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-slate-400" /> trivial many
+              <span className="h-2 w-2 rounded-sm bg-[var(--border-strong)]" /> trivial many
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-0.5 w-3 bg-[#0284C7]" /> cumulative %
+              <span className="h-0.5 w-3 bg-[var(--accent-cobalt)]" /> cumulative %
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-0.5 w-3 border-t border-dashed border-[#D97706]" /> 80%
+              <span className="h-0.5 w-3 border-t border-dashed border-[var(--state-warn)]" /> 80%
             </span>
           </div>
         </div>
@@ -512,13 +512,13 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
 
       {/* Event log */}
       <div className="tactile-subcard mt-4 rounded-xl">
-        <div className="flex items-center justify-between border-b border-teal-900/10 px-3 py-2">
-          <h3 className="text-xs font-semibold text-[#0F2A2E]">Stoppage Event Log</h3>
-          <span className="font-mono text-[11px] tabular-nums text-[#46666D]">{sorted.length} events · newest first</span>
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-2">
+          <h3 className="text-xs font-semibold text-[var(--text-primary)]">Stoppage Event Log</h3>
+          <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">{sorted.length} events · newest first</span>
         </div>
         <div className="max-h-80 overflow-x-auto overflow-y-auto">
           <table className="w-full border-collapse text-left text-xs tabular-nums">
-            <thead className="sticky top-0 bg-white/85 backdrop-blur-sm text-[11px] font-semibold text-[#46666D]">
+            <thead className="sticky top-0 bg-[var(--bg-surface-muted)] text-[11px] font-semibold text-[var(--text-secondary)]">
               <tr>
                 <th className="px-2.5 py-2">Time</th>
                 <th className="px-2.5 py-2">Machine</th>
@@ -532,19 +532,19 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
             <tbody>
               {sorted.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-6 text-center font-mono text-[#46666D]">
+                  <td colSpan={7} className="px-3 py-6 text-center font-mono text-[var(--text-muted)]">
                     No stoppage events yet
                   </td>
                 </tr>
               )}
               {sorted.map((e) => (
-                <tr key={e.key} className="border-t border-teal-900/8 hover:bg-white/60">
-                  <td className="px-2.5 py-2 font-mono tabular-nums text-[#46666D]">{clock(e.startSec)}</td>
-                  <td className="px-2.5 py-2 font-mono font-semibold text-[#0F2A2E]">{e.machine}</td>
+                <tr key={e.key} className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--diagram-fill)]">
+                  <td className="px-2.5 py-2 font-mono tabular-nums text-[var(--text-muted)]">{clock(e.startSec)}</td>
+                  <td className="px-2.5 py-2 font-mono font-semibold text-[var(--text-primary)]">{e.machine}</td>
                   <td className="px-2.5 py-2">
-                    <div className="font-medium text-[#0F2A2E]">{stateLabel(e.cause)}</div>
+                    <div className="font-medium text-[var(--text-primary)]">{stateLabel(e.cause)}</div>
                     {e.upstream && (
-                      <span className="mt-0.5 inline-flex items-center gap-1 rounded border border-amber-500/35 bg-amber-50/90 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                      <span className="mt-0.5 inline-flex items-center gap-1 rounded border border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--state-warn)]">
                         <svg viewBox="0 0 16 10" className="h-2 w-3" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                           <line x1="1" y1="5" x2="14" y2="5" />
                           <polyline points="10,1.5 14,5 10,8.5" />
@@ -553,17 +553,17 @@ export const AnalyticsPareto: React.FC<AnalyticsParetoProps> = ({ kpis, events, 
                       </span>
                     )}
                   </td>
-                  <td className="px-2.5 py-2 text-right font-mono tabular-nums text-[#0F2A2E]">{fixed(e.durationMin, 1)} min</td>
-                  <td className="px-2.5 py-2 text-right font-mono font-semibold tabular-nums text-amber-700">{inr(e.costInr)}</td>
-                  <td className="px-2.5 py-2 font-mono text-[11px] text-[#46666D]">{e.reason}</td>
+                  <td className="px-2.5 py-2 text-right font-mono tabular-nums text-[var(--text-primary)]">{fixed(e.durationMin, 1)} min</td>
+                  <td className="px-2.5 py-2 text-right font-mono font-semibold tabular-nums text-[var(--state-warn)]">{inr(e.costInr)}</td>
+                  <td className="px-2.5 py-2 font-mono text-[11px] text-[var(--text-secondary)]">{e.reason}</td>
                   <td className="px-2.5 py-2">
                     {e.synced ? (
-                      <span className="inline-flex items-center gap-1 rounded border border-teal-500/30 bg-teal-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-[#0D9488]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" /> SYNCED
+                      <span className="inline-flex items-center gap-1 rounded border border-[var(--state-run-border)] bg-[var(--state-run-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--state-run)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--state-run)]" /> SYNCED
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-amber-500/35 bg-amber-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
-                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> QUEUED (LittleFS)
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--state-warn)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--state-warn)]" /> QUEUED (LittleFS)
                       </span>
                     )}
                   </td>

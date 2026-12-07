@@ -94,30 +94,29 @@ function toView(m: MachineSnapshot): MachineView {
 type Tone = 'emerald' | 'amber' | 'rose' | 'cyan' | 'slate';
 
 const toneOf = (state: string): Tone => {
-  if (UPSTREAM_FAULTS.includes(state)) return 'rose';
+  if (state === 'JAM' || state === 'POWER_LOSS') return 'rose';
   switch (state) {
     case 'RUNNING':
     case 'RUN':
     case 'ACTIVE':
       return 'emerald';
+    case 'OVERLOAD':
     case 'STARVATION':
+    case 'OPERATOR_STOP':
     case 'BLOCKED':
     case 'WARNING':
       return 'amber';
-    case 'IDLE':
-    case 'SETUP':
-      return 'cyan';
     default:
       return 'slate';
   }
 };
 
 const TONE = {
-  emerald: { text: 'text-[#0D9488]', border: 'border-teal-500/30', bg: 'bg-teal-500/10', bar: 'bg-[#10B981]', hex: '#0D9488' },
-  amber: { text: 'text-amber-800', border: 'border-amber-500/35', bg: 'bg-amber-500/12', bar: 'bg-amber-500', hex: '#D97706' },
-  rose: { text: 'text-rose-700', border: 'border-rose-500/30', bg: 'bg-rose-500/10', bar: 'bg-rose-500', hex: '#E11D48' },
-  cyan: { text: 'text-[#0284C7]', border: 'border-sky-500/30', bg: 'bg-sky-500/10', bar: 'bg-[#0EA5E9]', hex: '#0284C7' },
-  slate: { text: 'text-[#46666D]', border: 'border-slate-400/35', bg: 'bg-slate-500/10', bar: 'bg-slate-400', hex: '#64748B' },
+  emerald: { text: 'text-[var(--state-run)]', border: 'border-[var(--state-run-border)]', bg: 'bg-[var(--state-run-bg)]', bar: 'bg-[var(--state-run)]', hex: '#15803d' },
+  amber: { text: 'text-[var(--state-warn)]', border: 'border-[var(--state-warn-border)]', bg: 'bg-[var(--state-warn-bg)]', bar: 'bg-[var(--state-warn)]', hex: '#d97706' },
+  rose: { text: 'text-[var(--state-fault)]', border: 'border-[var(--state-fault-border)]', bg: 'bg-[var(--state-fault-bg)]', bar: 'bg-[var(--state-fault)]', hex: '#dc2626' },
+  cyan: { text: 'text-[var(--accent-cobalt)]', border: 'border-[var(--accent-cobalt-border)]', bg: 'bg-[var(--accent-cobalt-soft)]', bar: 'bg-[var(--accent-cobalt)]', hex: '#1d4ed8' },
+  slate: { text: 'text-[var(--state-planned)]', border: 'border-[var(--state-planned-border)]', bg: 'bg-[var(--state-planned-bg)]', bar: 'bg-[var(--state-planned)]', hex: '#64748b' },
 } as const;
 
 /* -------------------------------------------------------------------------- */
@@ -165,25 +164,25 @@ const MachineGlyph: React.FC<{ id: string; color: string }> = ({ id, color }) =>
 };
 
 const BatteryIcon: React.FC<{ pct: number }> = ({ pct: p }) => {
-  const color = p < 20 ? '#E11D48' : p < 50 ? '#D97706' : '#0D9488';
+  const color = p < 20 ? '#dc2626' : p < 50 ? '#d97706' : '#15803d';
   return (
     <svg viewBox="0 0 24 12" className="h-3 w-6" aria-hidden>
-      <rect x="0.75" y="0.75" width="19" height="10.5" rx="2" fill="none" stroke="#64748B" strokeWidth="1.2" />
-      <rect x="21" y="3.5" width="2" height="5" rx="0.8" fill="#64748B" />
+      <rect x="0.75" y="0.75" width="19" height="10.5" rx="2" fill="none" stroke="#64748b" strokeWidth="1.2" />
+      <rect x="21" y="3.5" width="2" height="5" rx="0.8" fill="#64748b" />
       <rect x="2.2" y="2.2" width={Math.max(0, (p / 100) * 16.6)} height="7.6" rx="1" fill={color} />
     </svg>
   );
 };
 
 const WifiIcon: React.FC<{ online: boolean }> = ({ online }) => {
-  const c = online ? '#0284C7' : '#D97706';
+  const c = online ? '#15803d' : '#d97706';
   return (
     <svg viewBox="0 0 24 18" className="h-3.5 w-4" aria-hidden fill="none" stroke={c} strokeWidth="2" strokeLinecap="round">
       <path d="M2 6.5a15 15 0 0 1 20 0" opacity={online ? 1 : 0.4} />
       <path d="M5.5 10.5a10 10 0 0 1 13 0" opacity={online ? 1 : 0.4} />
       <path d="M9 14.2a5 5 0 0 1 6 0" />
       <circle cx="12" cy="17" r="0.9" fill={c} />
-      {!online && <line x1="3" y1="1.5" x2="21" y2="17" stroke="#E11D48" />}
+      {!online && <line x1="3" y1="1.5" x2="21" y2="17" stroke="#dc2626" />}
     </svg>
   );
 };
@@ -201,7 +200,7 @@ const WarnIcon: React.FC = () => (
 /* -------------------------------------------------------------------------- */
 
 const FlowConnector: React.FC<{ cascade: boolean; flowing: boolean }> = ({ cascade, flowing }) => {
-  const color = cascade ? '#D97706' : flowing ? '#0D9488' : '#94A3B8';
+  const color = cascade ? '#d97706' : flowing ? '#15803d' : '#94a3b8';
   const speed = cascade ? '0.6s' : '1.4s';
   return (
     <div className="relative flex shrink-0 items-center justify-center md:w-28 md:self-stretch">
@@ -224,7 +223,7 @@ const FlowConnector: React.FC<{ cascade: boolean; flowing: boolean }> = ({ casca
         <polygon points="5,40 12,54 19,40" fill={color} />
       </svg>
       {cascade && (
-        <span className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-amber-500/40 bg-amber-50/95 px-2 py-0.5 text-[10px] font-semibold text-amber-800 shadow-xs md:-top-5">
+        <span className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--state-warn)] shadow-xs md:-top-5">
           Starvation Cascade
         </span>
       )}
@@ -237,9 +236,9 @@ const FlowConnector: React.FC<{ cascade: boolean; flowing: boolean }> = ({ casca
 /* -------------------------------------------------------------------------- */
 
 const Readout: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div className="rounded-lg border border-white/80 bg-white/65 px-2.5 py-1.5">
-    <div className="text-[10px] text-[#46666D]">{label}</div>
-    <div className="font-mono text-sm font-semibold tabular-nums text-[#0F2A2E]">{value}</div>
+  <div className="rounded-lg border border-white/80 bg-white/60 px-2.5 py-1.5 shadow-xs">
+    <div className="text-[10px] text-[var(--text-secondary)]">{label}</div>
+    <div className="font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">{value}</div>
   </div>
 );
 
@@ -248,48 +247,49 @@ const PulsePuck: React.FC<{ v: MachineView; tone: Tone }> = ({ v, tone }) => {
   return (
     <div className="relative mt-3">
       {/* clip arm snapping puck onto casing */}
-      <div className="absolute -top-2 left-6 h-3 w-10 rounded-t border border-b-0 border-teal-900/15 bg-white/80" aria-hidden />
-      <div className={`relative rounded-xl border bg-white/75 p-2.5 shadow-xs ${t.border}`}>
+      <div className="absolute -top-2 left-6 h-3 w-10 rounded-t border border-b-0 border-white/85 bg-white/75" aria-hidden />
+      <div className="relative rounded-xl border border-white/85 bg-white/75 p-2.5 shadow-xs backdrop-blur-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="relative flex h-3 w-3">
               <span className="relative inline-flex h-3 w-3 rounded-full" style={{ backgroundColor: t.hex }} />
             </span>
-            <span className="text-[11px] font-semibold text-[#0F2A2E]">LinePulse</span>
+            <span className="text-[11px] font-semibold text-[var(--text-primary)]">LinePulse</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--puck-node-accent)]" title="Edge Sensor Node" />
           </div>
-          <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[#0F2A2E]">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[var(--text-primary)]">
             <BatteryIcon pct={v.battery} />
             <span className="tabular-nums">{Math.round(v.battery)}%</span>
-            <span className="text-slate-400">·</span>
-            <span className="text-[10px] text-[#46666D]">18650</span>
+            <span className="text-[var(--border-strong)]">·</span>
+            <span className="text-[10px] text-[var(--text-muted)]">18650</span>
           </div>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <WifiIcon online={v.online} />
           {v.online ? (
-            <span className="rounded-md border border-sky-500/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-[#0284C7]">
+            <span className="rounded-md border border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-cobalt)]">
               Edge-Only Tx · Event Wake
             </span>
           ) : (
-            <span className="rounded-md border border-amber-500/35 bg-amber-500/12 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-amber-800">
+            <span className="rounded-md border border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[var(--state-warn)]">
               Local Flash Buffer: {v.buffered} queued
             </span>
           )}
         </div>
-        <div className="mt-1.5 font-mono text-[10px] text-[#46666D]">
+        <div className="mt-1.5 font-mono text-[10px] text-[var(--text-muted)]">
           Stray EM Flux (30s Baseline · Opt. SCT-013 CT) · 5V / 3-mo Li-Ion
         </div>
 
         {v.calibration < 100 && (
           <div className="mt-2">
-            <div className="mb-1 flex justify-between text-[10px] font-medium text-[#0284C7]">
+            <div className="mb-1 flex justify-between text-[10px] font-medium text-[var(--accent-cobalt)]">
               <span>30s Clip &amp; Learn</span>
               <span className="font-mono tabular-nums">{Math.round(v.calibration)}%</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-teal-900/10">
+            <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
               <div
-                className="h-full rounded-full bg-[#0284C7] transition-[width] duration-500"
+                className="h-full rounded-full bg-[var(--accent-cobalt)] transition-[width] duration-500"
                 style={{ width: `${v.calibration}%` }}
                 role="progressbar"
                 aria-valuenow={Math.round(v.calibration)}
@@ -324,10 +324,10 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
   const healthTone: Tone = v.health < 40 ? 'rose' : v.health < 70 ? 'amber' : 'emerald';
 
   const ring = selected
-    ? 'border-sky-600/45 ring-2 ring-sky-500/20'
+    ? 'border-[var(--accent-cobalt)] ring-2 ring-[#1d4ed8]/15'
     : cascadeVictim
-      ? 'border-amber-500/45'
-      : 'border-white/80 hover:border-teal-500/35';
+      ? 'border-[var(--state-warn-border)]'
+      : 'border-[var(--border-default)] hover:border-[var(--border-strong)]';
 
   return (
     <div
@@ -343,13 +343,13 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
           onSelect();
         }
       }}
-      className={`tactile-subcard relative flex min-w-0 flex-1 cursor-pointer flex-col rounded-xl p-4 outline-none transition focus-visible:ring-2 focus-visible:ring-sky-500/50 ${ring}`}
+      className={`tactile-subcard relative flex min-w-0 flex-1 cursor-pointer flex-col rounded-xl p-4 outline-none transition focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40 ${ring}`}
     >
       {/* header */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="font-mono text-xs font-bold tracking-wider text-[#0F2A2E]">{v.id}</div>
-          <div className="mt-0.5 text-[11px] text-[#46666D]">
+          <div className="font-mono text-xs font-bold tracking-wider text-[var(--text-primary)]">{v.id}</div>
+          <div className={`mt-0.5 text-[11px] ${selected ? 'font-semibold text-[var(--accent-cobalt)]' : 'text-[var(--text-muted)]'}`}>
             {selected ? 'Selected' : 'Station'}
           </div>
         </div>
@@ -360,7 +360,7 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
       {v.precursor.active && (
         <div
           role="alert"
-          className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-50/90 px-2.5 py-2 text-amber-900"
+          className="mt-3 flex items-start gap-2 rounded-lg border border-[var(--state-warn-border)] bg-[var(--state-warn-bg)] px-2.5 py-2 text-[var(--state-warn)]"
         >
           <WarnIcon />
           <span className="text-[11px] font-medium leading-snug tabular-nums">
@@ -378,21 +378,21 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
             {v.stateLabel}
           </span>
           {v.state === 'STARVATION' && (
-            <span className="font-mono text-[10px] text-amber-800">
+            <span className="font-mono text-[10px] text-[var(--state-warn)]">
               Secondary · Excluded from MTBF
             </span>
           )}
         </div>
-        <span className="font-mono text-xs tabular-nums text-[#46666D]">{Math.round(v.confidence)}% conf</span>
+        <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">{Math.round(v.confidence)}% conf</span>
       </div>
 
       {/* health */}
       <div className="mt-3">
-        <div className="mb-1 flex justify-between text-[11px] text-[#46666D]">
+        <div className="mb-1 flex justify-between text-[11px] text-[var(--text-secondary)]">
           <span>Health Score</span>
           <span className={`font-mono font-semibold tabular-nums ${TONE[healthTone].text}`}>{Math.round(v.health)}</span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-teal-900/10">
+        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
           <div
             className={`h-full rounded-full transition-[width] duration-500 ${TONE[healthTone].bar}`}
             style={{ width: `${v.health}%` }}
@@ -418,7 +418,7 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
 
       {/* controls */}
       <div className="mt-3">
-        <div className="mb-1.5 text-[11px] font-medium text-[#46666D]">Double-Tap Puck</div>
+        <div className="mb-1.5 text-[11px] font-medium text-[var(--text-secondary)]">Double-Tap Puck</div>
         <div className="grid grid-cols-2 gap-1.5">
           {REASONS.map((r) => (
             <button
@@ -428,7 +428,7 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
                 e.stopPropagation();
                 onReason(r.code as unknown as OperatorReasonCode);
               }}
-              className="rounded-lg border border-white/80 bg-white/70 px-2 py-1.5 text-[11px] font-medium text-[#0F2A2E] shadow-xs transition hover:border-amber-500/40 hover:bg-amber-50/75 hover:text-amber-900 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
+              className="frosted-pill rounded-lg px-2 py-1.5 text-[11px] font-medium transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40"
             >
               {r.label}
             </button>
@@ -440,7 +440,7 @@ const MachineCard: React.FC<CardProps> = ({ v, selected, cascadeVictim, onSelect
             e.stopPropagation();
             onRecalibrate();
           }}
-          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-600/25 bg-sky-500/10 px-2 py-1.5 text-xs font-semibold text-[#0284C7] transition hover:bg-sky-500/15 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
+          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] px-2 py-1.5 text-xs font-semibold text-[var(--accent-cobalt)] transition hover:bg-blue-100/70 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40"
         >
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 12a9 9 0 1 1-3-6.7" />
@@ -474,13 +474,13 @@ export const ShopFloorTwin: React.FC<ShopFloorTwinProps> = ({
   }, [machines]);
 
   return (
-    <section className="tactile-glass rounded-2xl p-4 text-[#0F2A2E] md:p-5" aria-label="Shop floor digital twin">
+    <section className="tactile-glass rounded-2xl p-4 text-[var(--text-primary)] md:p-5" aria-label="Shop floor digital twin">
       <header className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" />
-          <h2 className="text-xs font-semibold tracking-wide text-[#0F2A2E]">Shop Floor Twin</h2>
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--state-run)]" />
+          <h2 className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">Shop Floor Twin</h2>
         </div>
-        <span className="font-mono text-[11px] text-[#46666D]">
+        <span className="font-mono text-[11px] text-[var(--text-muted)]">
           {LINE.join(' → ')}
         </span>
       </header>

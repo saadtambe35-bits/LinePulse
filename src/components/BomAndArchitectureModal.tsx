@@ -108,14 +108,14 @@ const TierCard: React.FC<{
   children?: React.ReactNode;
 }> = ({ title, sub, total, tone, badge, children }) => {
   const c = {
-    amber: 'border-amber-500/30 text-amber-700',
-    emerald: 'border-teal-500/30 text-[#0D9488]',
-    rose: 'border-rose-500/30 text-rose-700',
+    amber: 'border-[var(--state-warn-border)] text-[var(--state-warn)]',
+    emerald: 'border-[var(--state-run-border)] text-[var(--state-run)]',
+    rose: 'border-[var(--state-fault-border)] text-[var(--state-fault)]',
   }[tone];
   return (
     <div className={`tactile-subcard rounded-xl p-3 ${c.split(' ')[0]}`}>
-      <div className="text-[11px] font-medium text-[#46666D]">{sub}</div>
-      <div className="mt-0.5 text-sm font-semibold text-[#0F2A2E]">{title}</div>
+      <div className="text-[11px] font-medium text-[var(--text-muted)]">{sub}</div>
+      <div className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">{title}</div>
       <div className={`mt-2 font-mono text-2xl font-bold tabular-nums ${c.split(' ')[1]}`}>{total}</div>
       {badge && <div className="mt-2">{badge}</div>}
       {children}
@@ -136,83 +136,83 @@ const BomTab: React.FC<{ liveDowntimeCostInr: number; simSec: number }> = ({ liv
         <TierCard title="24h Hackathon Prototype" sub="Tier 1 (Per Node)" total={inr(bom.prototypeTotal)} tone="amber" />
         <TierCard title="Industrial Production Spec" sub="Tier 2 (Per Node)" total={inr(bom.industrialTotal)} tone="emerald" />
         <TierCard title="Traditional PLC Retrofit" sub="Baseline" total={`${inr(PLC_RETROFIT_INR)}+`} tone="rose">
-          <div className="mt-2 text-[11px] text-[#46666D]">
+          <div className="mt-2 text-[11px] text-[var(--text-secondary)]">
             Industrial LinePulse is ≈{savings}% cheaper per machine.
           </div>
         </TierCard>
       </div>
 
       {/* 3-Stage Scaling & Live ROI Payback */}
-      <div className="tactile-subcard rounded-xl border-sky-500/25 p-3.5">
+      <div className="tactile-subcard rounded-xl border-[var(--accent-cobalt-border)] p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-xs font-semibold text-[#0284C7]">
+          <h4 className="text-xs font-semibold text-[var(--accent-cobalt)]">
             3-Stage Shop-Floor Scaling Plan &amp; Dynamic ROI
           </h4>
-          <span className="rounded-md border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#0D9488]">
+          <span className="rounded-md border border-[var(--state-run-border)] bg-[var(--state-run-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--state-run)]">
             3-Node Kit ({inr(kit3Cost)}) Payback: ~{paybackHours} hrs (vs {inr(estDailyLoss)}/day loss)
           </span>
         </div>
         <div className="mt-3 grid gap-2.5 md:grid-cols-3">
-          <div className="rounded-lg border border-white/80 bg-white/65 p-2.5 text-xs">
-            <div className="font-mono text-[11px] font-semibold text-amber-700">Stage 1 · 1 Pilot Machine</div>
-            <div className="mt-1 font-semibold text-[#0F2A2E]">₹865 Single Clip-On Node</div>
-            <p className="mt-1 text-[11px] text-[#46666D]">30s auto-baseline on bottleneck Lathe; direct Wi-Fi telemetry.</p>
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs">
+            <div className="font-mono text-[11px] font-semibold text-[var(--state-warn)]">Stage 1 · 1 Pilot Machine</div>
+            <div className="mt-1 font-semibold text-[var(--text-primary)]">₹865 Single Clip-On Node</div>
+            <p className="mt-1 text-[11px] text-[var(--text-secondary)]">30s auto-baseline on bottleneck Lathe; direct Wi-Fi telemetry.</p>
           </div>
-          <div className="rounded-lg border border-white/80 bg-white/65 p-2.5 text-xs">
-            <div className="font-mono text-[11px] font-semibold text-[#0284C7]">Stage 2 · 1 Line (5 Machines)</div>
-            <div className="mt-1 font-semibold text-[#0F2A2E]">5× Nodes + Cascade Linking</div>
-            <p className="mt-1 text-[11px] text-[#46666D]">Links upstream Jams to downstream Starvation; Edge-Only Tx.</p>
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs">
+            <div className="font-mono text-[11px] font-semibold text-[var(--accent-cobalt)]">Stage 2 · 1 Line (5 Machines)</div>
+            <div className="mt-1 font-semibold text-[var(--text-primary)]">5× Nodes + Cascade Linking</div>
+            <p className="mt-1 text-[11px] text-[var(--text-secondary)]">Links upstream Jams to downstream Starvation; Edge-Only Tx.</p>
           </div>
-          <div className="rounded-lg border border-white/80 bg-white/65 p-2.5 text-xs">
-            <div className="font-mono text-[11px] font-semibold text-[#0D9488]">Stage 3 · 50-Machine Floor</div>
-            <div className="mt-1 font-semibold text-[#0F2A2E]">Nodes + ₹3,500 Pi/LoRa Gateway</div>
-            <p className="mt-1 text-[11px] text-[#46666D]">1 gateway handles 20–30 nodes via MQTT/LoRaWAN → ERP/MES.</p>
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs">
+            <div className="font-mono text-[11px] font-semibold text-[var(--state-run)]">Stage 3 · 50-Machine Floor</div>
+            <div className="mt-1 font-semibold text-[var(--text-primary)]">Nodes + ₹3,500 Pi/LoRa Gateway</div>
+            <p className="mt-1 text-[11px] text-[var(--text-secondary)]">1 gateway handles 20–30 nodes via MQTT/LoRaWAN → ERP/MES.</p>
           </div>
         </div>
       </div>
 
-      <div className="flex items-start gap-2 rounded-xl border border-teal-500/25 bg-teal-50/75 px-3 py-2.5 text-[#0F2A2E]">
+      <div className="flex items-start gap-2 rounded-xl border border-[var(--state-run-border)] bg-[var(--state-run-bg)] px-3 py-2.5 text-[var(--text-primary)]">
         <Shield />
         <div className="text-xs leading-relaxed">
-          <span className="font-semibold text-[#0D9488]">FCRIT 5V Safety Compliance.</span> The puck is entirely 5V DC, clip-on and non-invasive: no
+          <span className="font-semibold text-[var(--state-run)]">FCRIT 5V Safety Compliance.</span> The puck is entirely 5V DC, clip-on and non-invasive: no
           connection to 440V power or machine control wiring. Sensing is contactless (stray EM flux, vibration, optical tower
           lamp), so it can be fitted without electrical isolation or a shutdown.
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-teal-900/10 bg-white/60">
+      <div className="overflow-x-auto rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
         <table className="w-full min-w-[520px] border-collapse text-left text-xs tabular-nums">
-          <thead className="bg-teal-900/5 text-[11px] font-semibold text-[#46666D]">
+          <thead className="bg-[var(--bg-surface-muted)] text-[11px] font-semibold text-[var(--text-secondary)]">
             <tr>
               <th className="px-3 py-2">Component</th>
-              <th className="px-3 py-2 text-right text-amber-700">Prototype</th>
-              <th className="px-3 py-2 text-right text-[#0D9488]">Industrial</th>
+              <th className="px-3 py-2 text-right text-[var(--state-warn)]">Prototype</th>
+              <th className="px-3 py-2 text-right text-[var(--state-run)]">Industrial</th>
             </tr>
           </thead>
           <tbody>
             {bom.rows.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-3 py-5 text-center font-mono text-[#46666D]">
+                <td colSpan={3} className="px-3 py-5 text-center font-mono text-[var(--text-muted)]">
                   No line items in TWO_TIER_BOM
                 </td>
               </tr>
             )}
             {bom.rows.map((r) => (
-              <tr key={r.name} className="border-t border-teal-900/8 hover:bg-white/60">
+              <tr key={r.name} className="border-t border-[var(--border-subtle)] hover:bg-[var(--diagram-fill)]">
                 <td className="px-3 py-1.5">
-                  <div className="font-medium text-[#0F2A2E]">{r.name}</div>
-                  {r.note && <div className="text-[11px] text-[#46666D]">{r.note}</div>}
+                  <div className="font-medium text-[var(--text-primary)]">{r.name}</div>
+                  {r.note && <div className="text-[11px] text-[var(--text-secondary)]">{r.note}</div>}
                 </td>
-                <td className="px-3 py-1.5 text-right font-mono tabular-nums text-[#0F2A2E]">{inr(r.prototype)}</td>
-                <td className="px-3 py-1.5 text-right font-mono tabular-nums text-[#0F2A2E]">{inr(r.industrial)}</td>
+                <td className="px-3 py-1.5 text-right font-mono tabular-nums text-[var(--text-primary)]">{inr(r.prototype)}</td>
+                <td className="px-3 py-1.5 text-right font-mono tabular-nums text-[var(--text-primary)]">{inr(r.industrial)}</td>
               </tr>
             ))}
           </tbody>
-          <tfoot className="border-t border-teal-900/15 bg-teal-900/5 font-mono font-semibold">
+          <tfoot className="border-t border-[var(--border-default)] bg-[var(--bg-surface-muted)] font-mono font-semibold">
             <tr>
-              <td className="px-3 py-2 text-[#0F2A2E]">Total</td>
-              <td className="px-3 py-2 text-right tabular-nums text-amber-700">{inr(bom.prototypeTotal)}</td>
-              <td className="px-3 py-2 text-right tabular-nums text-[#0D9488]">{inr(bom.industrialTotal)}</td>
+              <td className="px-3 py-2 text-[var(--text-primary)]">Total</td>
+              <td className="px-3 py-2 text-right tabular-nums text-[var(--state-warn)]">{inr(bom.prototypeTotal)}</td>
+              <td className="px-3 py-2 text-right tabular-nums text-[var(--state-run)]">{inr(bom.industrialTotal)}</td>
             </tr>
           </tfoot>
         </table>
@@ -226,12 +226,12 @@ const BomTab: React.FC<{ liveDowntimeCostInr: number; simSec: number }> = ({ liv
 /* -------------------------------------------------------------------------- */
 
 const STAGES: { title: string; lines: string[]; color: string }[] = [
-  { title: 'Tri-Modal Sensors', lines: ['Stray EM flux', 'Vibro-acoustic + piezo', 'Optical tower lamp'], color: '#0284C7' },
-  { title: '30s Auto-Baseline', lines: ['Clip & Learn', 'Per-machine norms'], color: '#0D9488' },
-  { title: 'Inrush Inhibit + Debounce FSM', lines: ['2s inrush inhibit', 'Debounce commit'], color: '#D97706' },
-  { title: 'Precursor & Cause Classifier', lines: ['Drift / kurtosis warn', 'Jam · Overload · Power'], color: '#E11D48' },
-  { title: 'LittleFS Offline Buffer', lines: ['Local flash queue', 'Survives Wi-Fi drop'], color: '#7C3AED' },
-  { title: 'Wi-Fi / LoRa Dashboard', lines: ['Twin, Pareto, ₹ cost', 'CSV shift report'], color: '#0284C7' },
+  { title: 'Tri-Modal Sensors', lines: ['Stray EM flux', 'Vibro-acoustic + piezo', 'Optical tower lamp'], color: '#ea580c' },
+  { title: '30s Auto-Baseline', lines: ['Clip & Learn', 'Per-machine norms'], color: '#15803d' },
+  { title: 'Inrush Inhibit + Debounce FSM', lines: ['2s inrush inhibit', 'Debounce commit'], color: '#d97706' },
+  { title: 'Precursor & Cause Classifier', lines: ['Drift / kurtosis warn', 'Jam · Overload · Power'], color: '#dc2626' },
+  { title: 'LittleFS Offline Buffer', lines: ['Local flash queue', 'Survives Wi-Fi drop'], color: '#1e293b' },
+  { title: 'Wi-Fi / LoRa Dashboard', lines: ['Twin, Pareto, ₹ cost', 'CSV shift report'], color: '#1d4ed8' },
 ];
 
 const wrap = (t: string, max: number): string[] => {
@@ -304,12 +304,12 @@ const ArchitectureTab: React.FC = () => {
               {i + 1}
             </text>
             {wrap(s.title, 19).map((ln, k) => (
-              <text key={k} x="26" y={14 + k * 12} fontSize="10.5" fontWeight="700" fill="#0F2A2E">
+              <text key={k} x="26" y={14 + k * 12} fontSize="10.5" fontWeight="700" fill="#0f172a">
                 {ln}
               </text>
             ))}
             {s.lines.map((l, j) => (
-              <text key={l} x="12" y={54 + j * 13} fontSize="10" fill="#46666D" fontFamily="monospace">
+              <text key={l} x="12" y={54 + j * 13} fontSize="10" fill="#475569" fontFamily="monospace">
                 {l}
               </text>
             ))}
@@ -317,21 +317,21 @@ const ArchitectureTab: React.FC = () => {
         ))}
 
         {/* tier labels */}
-        <text x={padX} y={H - 20} fontSize="10" fill="#46666D" fontFamily="monospace">
+        <text x={padX} y={H - 20} fontSize="10" fill="#64748b" fontFamily="monospace">
           EDGE (ESP32-C3, 5V puck): stages 1–5
         </text>
-        <text x={padX} y={H - 6} fontSize="10" fill="#46666D" fontFamily="monospace">
+        <text x={padX} y={H - 6} fontSize="10" fill="#64748b" fontFamily="monospace">
           CLOUD / FLOOR: stage 6 · LoRa fallback where Wi-Fi is weak
         </text>
       </svg>
 
-      <ul className="mt-3 grid gap-2 text-xs text-[#46666D] md:grid-cols-2">
+      <ul className="mt-3 grid gap-2 text-xs text-[var(--text-secondary)] md:grid-cols-2">
         <li className="tactile-subcard rounded-lg p-2.5">
-          <span className="font-semibold text-amber-700">Why inhibit + debounce:</span> a motor&apos;s start-up inrush and brief sensor
+          <span className="font-semibold text-[var(--state-warn)]">Why inhibit + debounce:</span> a motor&apos;s start-up inrush and brief sensor
           blips look like faults; the FSM ignores the first 2 s and only commits a state once the debounce window fills.
         </li>
         <li className="tactile-subcard rounded-lg p-2.5">
-          <span className="font-semibold text-violet-700">Why LittleFS:</span> every event is written locally first, so nothing is lost
+          <span className="font-semibold text-[var(--accent-cobalt)]">Why LittleFS:</span> every event is written locally first, so nothing is lost
           if Wi-Fi drops, and the backlog syncs when the link returns.
         </li>
       </ul>
@@ -345,8 +345,8 @@ const ArchitectureTab: React.FC = () => {
 
 const SensorMapTab: React.FC = () => (
   <div className="space-y-4 text-xs">
-    <div className="rounded-xl border border-sky-500/25 bg-sky-50/75 p-3.5 text-[#0F2A2E]">
-      <span className="font-semibold text-[#0284C7]">Edge-Only Tx Power Architecture:</span> The ESP32-C3 / STM32 puck computes RMS,
+    <div className="rounded-xl border border-[var(--accent-cobalt-border)] bg-[var(--accent-cobalt-soft)] p-3.5 text-[var(--text-primary)]">
+      <span className="font-semibold text-[var(--accent-cobalt)]">Edge-Only Tx Power Architecture:</span> The ESP32-C3 / STM32 puck computes RMS,
       Kurtosis &amp; FSM transitions locally at 1 kHz and wakes Wi-Fi/LoRa <strong>only on state change or 5-min heartbeat</strong>{' '}
       (delivering multi-month 18650 battery life, or continuous 5V aux USB). Stray EM flux uses 30s baseline calibration and
       supports an optional <strong>SCT-013 clamp-on CT</strong> where electrical panels are accessible.
@@ -354,32 +354,32 @@ const SensorMapTab: React.FC = () => (
 
     <div className="grid gap-3 md:grid-cols-3">
       <div className="tactile-subcard rounded-xl p-3.5">
-        <div className="font-mono text-xs font-semibold text-[#0284C7]">LATHE-01 (CNC Turning)</div>
-        <ul className="mt-2 space-y-1.5 text-[#46666D]">
-          <li>• <strong className="text-[#0F2A2E]">SS49E Stray EM Flux / Opt. SCT-013 CT:</strong> Spindle load &amp; stall detection</li>
-          <li>• <strong className="text-[#0F2A2E]">MPU6050 Vibro-Acoustic + Temp:</strong> Cutting chatter, jam impulse &amp; thermal rise</li>
-          <li>• <strong className="text-[#0F2A2E]">Piezo Disc:</strong> Micro-stop precursor bursts</li>
+        <div className="font-mono text-xs font-semibold text-[var(--accent-cobalt)]">LATHE-01 (CNC Turning)</div>
+        <ul className="mt-2 space-y-1.5 text-[var(--text-secondary)]">
+          <li>• <strong className="text-[var(--text-primary)]">SS49E Stray EM Flux / Opt. SCT-013 CT:</strong> Spindle load &amp; stall detection</li>
+          <li>• <strong className="text-[var(--text-primary)]">MPU6050 Vibro-Acoustic + Temp:</strong> Cutting chatter, jam impulse &amp; thermal rise</li>
+          <li>• <strong className="text-[var(--text-primary)]">Piezo Disc:</strong> Micro-stop precursor bursts</li>
         </ul>
       </div>
       <div className="tactile-subcard rounded-xl p-3.5">
-        <div className="font-mono text-xs font-semibold text-amber-700">PRESS-02 (Hydraulic Press)</div>
-        <ul className="mt-2 space-y-1.5 text-[#46666D]">
-          <li>• <strong className="text-[#0F2A2E]">Piezo + MPU6050:</strong> Cycle-stroke stamping count &amp; cycle-time drift</li>
-          <li>• <strong className="text-[#0F2A2E]">SS49E Stray EM Flux:</strong> Hydraulic pump motor overload vs. idle</li>
-          <li>• <strong className="text-[#0F2A2E]">TCS34725 Optical Lamp:</strong> Stack-light Amber (starved) vs Red (fault)</li>
+        <div className="font-mono text-xs font-semibold text-[var(--state-warn)]">PRESS-02 (Hydraulic Press)</div>
+        <ul className="mt-2 space-y-1.5 text-[var(--text-secondary)]">
+          <li>• <strong className="text-[var(--text-primary)]">Piezo + MPU6050:</strong> Cycle-stroke stamping count &amp; cycle-time drift</li>
+          <li>• <strong className="text-[var(--text-primary)]">SS49E Stray EM Flux:</strong> Hydraulic pump motor overload vs. idle</li>
+          <li>• <strong className="text-[var(--text-primary)]">TCS34725 Optical Lamp:</strong> Stack-light Amber (starved) vs Red (fault)</li>
         </ul>
       </div>
       <div className="tactile-subcard rounded-xl p-3.5">
-        <div className="font-mono text-xs font-semibold text-[#0D9488]">CONVEYOR-03 (Packaging)</div>
-        <ul className="mt-2 space-y-1.5 text-[#46666D]">
-          <li>• <strong className="text-[#0F2A2E]">TCS34725 Optical Tower Lamp:</strong> Instant unplanned/planned stop tag</li>
-          <li>• <strong className="text-[#0F2A2E]">MPU6050 + EM Flux:</strong> Belt-slip/jam overload &amp; empty-belt starvation</li>
-          <li>• <strong className="text-[#0F2A2E]">Double-Tap Accelerometer:</strong> Operator reason tag without extra buttons</li>
+        <div className="font-mono text-xs font-semibold text-[var(--state-run)]">CONVEYOR-03 (Packaging)</div>
+        <ul className="mt-2 space-y-1.5 text-[var(--text-secondary)]">
+          <li>• <strong className="text-[var(--text-primary)]">TCS34725 Optical Tower Lamp:</strong> Instant unplanned/planned stop tag</li>
+          <li>• <strong className="text-[var(--text-primary)]">MPU6050 + EM Flux:</strong> Belt-slip/jam overload &amp; empty-belt starvation</li>
+          <li>• <strong className="text-[var(--text-primary)]">Double-Tap Accelerometer:</strong> Operator reason tag without extra buttons</li>
         </ul>
       </div>
     </div>
 
-    <div className="tactile-subcard rounded-xl p-3.5 font-mono text-[11px] text-[#0F2A2E]">
+    <div className="tactile-subcard rounded-xl p-3.5 font-mono text-[11px] text-[var(--text-primary)]">
       [3× Clip-On Edge Nodes (ESP32-C3 + LittleFS)] ──(Wi-Fi / LoRaWAN Event-Only Tx)──▶ [Local Gateway (RPi / ESP32-S3)] ──▶ [Live Twin + Pareto + WhatsApp/ERP Webhook]
     </div>
   </div>
@@ -425,8 +425,8 @@ export const BomAndArchitectureModal: React.FC<BomAndArchitectureModalProps> = (
       aria-selected={tab === id}
       aria-controls={`bom-panel-${id}`}
       onClick={() => setTab(id)}
-      className={`border-b-2 px-4 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 ${
-        tab === id ? 'border-[#0D9488] text-[#0D9488]' : 'border-transparent text-[#46666D] hover:text-[#0F2A2E]'
+      className={`border-b-2 px-4 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40 ${
+        tab === id ? 'border-[var(--accent-cobalt)] text-[var(--accent-cobalt)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
       }`}
     >
       {label}
@@ -435,7 +435,7 @@ export const BomAndArchitectureModal: React.FC<BomAndArchitectureModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2A2E]/25 p-3 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/35 p-3 backdrop-blur-xs"
       onClick={onClose}
       role="presentation"
     >
@@ -444,9 +444,9 @@ export const BomAndArchitectureModal: React.FC<BomAndArchitectureModalProps> = (
         aria-modal="true"
         aria-label="Bill of materials and edge architecture"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/85 bg-white/85 text-[#0F2A2E] backdrop-blur-xl shadow-[0_24px_60px_-15px_rgba(15,42,46,0.18)]"
+        className="frosted-modal flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl text-[var(--text-primary)]"
       >
-        <div className="flex items-center justify-between border-b border-teal-900/10 px-4 pt-3">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 pt-3">
           <div role="tablist" aria-label="Sections" className="flex flex-wrap">
             {tabBtn('map', 'Sensor-to-Machine Map')}
             {tabBtn('arch', 'FSM & Offline Flowchart')}
@@ -457,7 +457,7 @@ export const BomAndArchitectureModal: React.FC<BomAndArchitectureModalProps> = (
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="mb-2 rounded-lg border border-teal-900/15 bg-white/75 p-1.5 text-[#46666D] transition hover:border-rose-400/50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
+            className="frosted-pill mb-2 rounded-lg p-1.5 transition hover:border-[var(--state-fault-border)] hover:text-[var(--state-fault)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/40"
           >
             <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="3" y1="3" x2="13" y2="13" />
