@@ -205,47 +205,63 @@ export function App(): React.ReactElement {
 
     at(0, () => {
       setSelectedMachineId('LATHE-01');
-      setAutoDemoLabel('Step 1/5 · Injecting Mechanical Jam on LATHE-01');
+      setAutoDemoLabel('Step 1/7 · Injecting Mechanical Jam on LATHE-01');
       setBundle((prev) => ({ ...prev, engine: triggerScenario(prev.engine, 'JAM', 'LATHE-01', 60) }));
     });
-    at(5000, () => {
-      setAutoDemoLabel('Step 2/5 · Triggering Upstream-to-Downstream Starvation Cascade');
+    at(4000, () => {
+      setAutoDemoLabel('Step 2/7 · Upstream-to-Downstream Starvation Cascade');
       setBundle((prev) => ({
         ...prev,
         engine: triggerScenario(prev.engine, 'STARVATION_CASCADE', 'LATHE-01', 60),
       }));
     });
-    at(11000, () => {
+    at(8500, () => {
+      setSelectedMachineId('CONVEYOR-03');
+      setAutoDemoLabel('Step 3/7 · Motor Overload on CONVEYOR-03');
+      setBundle((prev) => ({
+        ...prev,
+        engine: triggerScenario(prev.engine, 'OVERLOAD', 'CONVEYOR-03', 60),
+      }));
+    });
+    at(13000, () => {
       setSelectedMachineId('PRESS-02');
-      setAutoDemoLabel('Step 3/5 · Dropping Wi-Fi + Simulating 440V Power Cut (LittleFS Buffering)');
+      setAutoDemoLabel('Step 4/7 · Dropping Wi-Fi + 440V Power Cut (LittleFS Buffering)');
       setBundle((prev) => {
         const offlineEng = prev.engine.wifiOnline ? toggleWifi(prev.engine) : prev.engine;
         return { ...prev, engine: triggerScenario(offlineEng, 'POWER_LOSS', 'PRESS-02', 60) };
       });
     });
-    at(18000, () => {
-      setAutoDemoLabel('Step 4/5 · Restoring Wi-Fi & Replaying LittleFS Buffer');
+    at(17500, () => {
+      setAutoDemoLabel('Step 5/7 · Restoring Wi-Fi & Replaying LittleFS Buffer');
       setBundle((prev) => {
         const q = prev.engine.machines.reduce((s, m) => s + (m.bufferedEventCount ?? 0), 0);
         if (q > 0) setReplayingCount(q);
         return { ...prev, engine: prev.engine.wifiOnline ? prev.engine : toggleWifi(prev.engine) };
       });
     });
-    at(22000, () => {
+    at(20500, () => {
+      setSelectedMachineId('CONVEYOR-03');
+      setAutoDemoLabel('Step 6/7 · Operator Stop on CONVEYOR-03');
+      setBundle((prev) => ({
+        ...prev,
+        engine: triggerScenario(prev.engine, 'OPERATOR_STOP', 'CONVEYOR-03', 60),
+      }));
+    });
+    at(24500, () => {
       setSelectedMachineId('LATHE-01');
-      setAutoDemoLabel('Step 5/5 · Operator Stop + Double-Tap Tool Change Attribution');
+      setAutoDemoLabel('Step 7/7 · Planned Stop + Double-Tap Tool Change Attribution');
       setBundle((prev) => ({
         ...prev,
         engine: triggerScenario(prev.engine, 'OPERATOR_STOP', 'LATHE-01', 60),
       }));
     });
-    at(25500, () => {
+    at(26500, () => {
       setBundle((prev) => ({
         ...prev,
         engine: triggerDoubleTapReason(prev.engine, 'LATHE-01', 'TOOL_CHANGE'),
       }));
     });
-    at(28500, () => {
+    at(28800, () => {
       setAutoDemoLabel('Guided Demo Complete — Returning to Normal Run');
       setBundle((prev) => ({
         ...prev,

@@ -82,7 +82,7 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = ({
   const mountRef = useRef<HTMLDivElement>(null);
   const [webglError, setWebglError] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [autoOrbit, setAutoOrbit] = useState<boolean>(false);
+  const [autoOrbit, setAutoOrbit] = useState<boolean>(true);
 
   // Latest React props synced into refs for 60fps loop without recreating scene
   const machinesRef = useRef(machines);
@@ -443,12 +443,12 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = ({
     // Helper: crisp lightweight 3D text nameplate sprite (zero font geometry overhead)
     function createLabelSprite(title: string, subtitle?: string, widthScale = 1.9): THREE.Sprite {
       const canvas = document.createElement('canvas');
-      canvas.width = 384;
-      canvas.height = subtitle ? 96 : 64;
+      canvas.width = 520;
+      canvas.height = subtitle ? 104 : 68;
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.24)';
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.roundRect(6, 6, canvas.width - 12, canvas.height - 12, 16);
@@ -456,27 +456,27 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = ({
         ctx.stroke();
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 30px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.font = 'bold 24px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(title, canvas.width / 2, subtitle ? 34 : canvas.height / 2);
+        ctx.fillText(title, canvas.width / 2, subtitle ? 36 : canvas.height / 2);
 
         if (subtitle) {
           ctx.fillStyle = '#475569';
-          ctx.font = '600 20px ui-sans-serif, system-ui, sans-serif';
-          ctx.fillText(subtitle, canvas.width / 2, 68);
+          ctx.font = '600 18px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText(subtitle, canvas.width / 2, 72);
         }
       }
       const tex = track(new THREE.CanvasTexture(canvas));
       tex.colorSpace = THREE.SRGBColorSpace;
       const mat = track(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
       const sp = new THREE.Sprite(mat);
-      sp.scale.set(widthScale, subtitle ? widthScale * 0.25 : widthScale * 0.17, 1);
+      sp.scale.set(widthScale, subtitle ? widthScale * 0.2 : widthScale * 0.131, 1);
       return sp;
     }
 
-    const binLabel = createLabelSprite('OUT BIN', undefined, 1.05);
-    binLabel.position.set(0, 1.15, 0);
+    const binLabel = createLabelSprite('OUT BIN', 'Stamped Parts', 1.45);
+    binLabel.position.set(0, 1.72, 0.15);
     binGroup.add(binLabel);
 
     // ==================== BUILD 3 INDUSTRIAL MACHINES ====================
@@ -581,8 +581,8 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = ({
       g.add(bed, trim, chipPan, headstock, hmiArm, hmiBezel, motor, tailstock, toolPost, chuckGroup, sparksGroup, hitBox);
       // Bolted cleanly onto top of headstock (y = 1.70)
       const sensor = createSensorRig(g, new THREE.Vector3(-0.55, 1.56, 0.56), new THREE.Vector3(-0.22, 1.7, -0.36));
-      const latheLabel = createLabelSprite('LATHE-01', 'CNC Turning Cell');
-      latheLabel.position.set(-0.15, 2.75, 0);
+      const latheLabel = createLabelSprite('LATHE-01 · CNC Turning', 'SS49E EM · MPU6050 Vib · Piezo', 2.35);
+      latheLabel.position.set(-1.75, 2.55, 0.15);
       g.add(latheLabel);
 
       rigs.push({
@@ -677,8 +677,8 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = ({
       g.add(bolster, trim, anvil, crown, hydCyl, ramGroup, hitBox);
       // Bolted cleanly onto top of press crown (y = 2.46)
       const sensor = createSensorRig(g, new THREE.Vector3(0, 2.55, 0.52), new THREE.Vector3(0.68, 2.46, -0.45));
-      const pressLabel = createLabelSprite('PRESS-02', 'Hydraulic Press');
-      pressLabel.position.set(0, 3.45, 0);
+      const pressLabel = createLabelSprite('PRESS-02 · Hydraulic Press', 'Piezo Stroke · EM · TCS34725 Lamp', 2.5);
+      pressLabel.position.set(-1.85, 2.95, 0.15);
       g.add(pressLabel);
 
       rigs.push({
@@ -760,8 +760,8 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = ({
       g.add(baseCabinet, trim, archTop, sideBack, frontHood, driveMotor, sealerBar, sealerStrip, hitBox);
       // Bolted cleanly onto top of sealer arch (y = 1.80)
       const sensor = createSensorRig(g, new THREE.Vector3(-0.55, 1.12, 0.58), new THREE.Vector3(0.58, 1.8, -0.35));
-      const convLabel = createLabelSprite('CONVEYOR-03', 'Packaging Sealer');
-      convLabel.position.set(0, 2.85, 0);
+      const convLabel = createLabelSprite('CONVEYOR-03 · Sealer', 'Optical Lamp · Vib · Double-Tap', 2.35);
+      convLabel.position.set(-1.15, 2.45, 0.15);
       g.add(convLabel);
 
       rigs.push({
@@ -1113,6 +1113,32 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = ({
           aria-label="Interactive 3D 3-machine factory line"
         />
       )}
+
+      {/* Non-blocking Judge Legend & Selected Station Note */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--border-subtle)] bg-white/75 px-3 py-1.5 font-mono text-[10px] text-[var(--text-secondary)]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#b36e34]" /> Bronze Rings: Stray EM Flux
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#15803d]" /> Green Ripples: Vibro-Acoustic
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#1d4ed8]" /> Blue Parts: Stamped by PRESS-02
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#64748b]" /> Clip-On Puck: 5V Non-Invasive Node
+          </span>
+        </div>
+        <span className="font-semibold text-[var(--accent-cobalt)]">
+          Inspecting {selectedMachineId}:{' '}
+          {selectedMachineId === 'LATHE-01'
+            ? '3-Jaw Chuck + Ribbed Motor + Clip-On LinePulse'
+            : selectedMachineId === 'PRESS-02'
+              ? '4-Col Hydraulic Ram + Safety Curtains + Crown Puck'
+              : 'Packaging Sealer Tunnel + Drive Motor + Outfeed Bin'}
+        </span>
+      </div>
 
       {/* Bottom Telemetry Badges (Synced 1:1 with 3D Station Selection) */}
       <div className="grid grid-cols-1 gap-2 border-t border-[var(--border-subtle)] bg-white/65 px-3 py-2.5 backdrop-blur-xs sm:grid-cols-3">
